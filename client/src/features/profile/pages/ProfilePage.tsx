@@ -14,7 +14,7 @@ import ProfileImageSection from '../components/ProfileImageSection';
 import UserInfo from '../components/UserInfo';
 import FollowUserSidebar from '../components/FollowUserSidebar';
 import BlockedUserSidebar from '../components/BlockedUserSidebar';
-import { useFollowToggle } from '@/hooks';
+import { useFollowToggle, useInfiniteScrollObserver } from '@/hooks';
 import { useFetchUserPost } from '@/features/post';
 import { PostCard } from '@/features/post';
 import { useBlockUser } from '@/features/block/hooks/useBlockUser';
@@ -38,7 +38,6 @@ const ProfilePage = () => {
     const navigate = useNavigate();
 
     const timeoutRef = useRef<number | null>(null);
-    const observerTarget = useRef<HTMLDivElement | null>(null);
 
     const params = useParams();
     const routeUsername = params.username as string;
@@ -146,30 +145,7 @@ const ProfilePage = () => {
             data?.filter(post => !post.media.length)
     ) ?? [];
 
-
-    useEffect(() => {
-
-        const observer = new IntersectionObserver((entries) => {
-
-            if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
-                fetchNextPage();
-            };
-
-        }, { threshold: 0.1 });
-
-        const currentTarget = observerTarget.current;
-        if (currentTarget) {
-            observer.observe(currentTarget);
-        };
-
-        return () => {
-
-            if (currentTarget) {
-
-                observer.unobserve(currentTarget);
-            };
-        };
-    }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+    const observerTarget = useInfiniteScrollObserver({ hasNextPage, isFetchingNextPage, fetchNextPage });
 
     const handleMessage = () => {
         if (viewedProfile) {

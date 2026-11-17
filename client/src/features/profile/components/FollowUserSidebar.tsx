@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { useFetchUserFollowers, useFetchUserFollowings } from '@/features/follow';
 import type { FollowUserItem } from '@/features/follow/types';
 import FollowUserCard from './FollowUserCard';
 import { SentinelLoadingItem } from '@/components';
+import { useInfiniteScrollObserver } from '@/hooks';
 
 interface FollowUserSidebarProps {
     username: string;
@@ -26,31 +27,7 @@ const FollowUserSidebar = ({ username, relationship, count, isClosing = false, o
     const users: FollowUserItem[] = data ?? [];
     const relationshipLabel = relationship === 'followers' ? 'Followers' : 'Following';
 
-    const observerTarget = useRef<HTMLDivElement | null>(null);
-
-    useEffect(() => {
-
-        const observer = new IntersectionObserver((entries) => {
-
-            if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
-                fetchNextPage();
-            };
-
-        }, { threshold: 0.1 });
-
-        const currentTarget = observerTarget.current;
-        if (currentTarget) {
-            observer.observe(currentTarget);
-        };
-
-        return () => {
-
-            if (currentTarget) {
-
-                observer.unobserve(currentTarget);
-            };
-        };
-    }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+    const observerTarget = useInfiniteScrollObserver({ hasNextPage, isFetchingNextPage, fetchNextPage });
 
     useEffect(() => {
 

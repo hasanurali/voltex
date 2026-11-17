@@ -1,4 +1,3 @@
-import { useEffect, useRef } from "react";
 import { CheckCheck } from "lucide-react";
 import TopBar from "@/app/TopBar";
 import NotificationCard from "../components/NotificationCard";
@@ -6,38 +5,15 @@ import { useFetchNotifications } from "../hooks/useFetchNotifications";
 import { Button, SentinelLoadingItem } from "@/components";
 import { useMarkNotificationAsRead } from "../hooks/useMarkNotificationAsRead";
 import { useMarkAllNotificationsAsRead } from "../hooks/useMarkAllNotificationsAsRead";
+import { useInfiniteScrollObserver } from "@/hooks";
 
 const NotificationPage = () => {
-
-  const observerTarget = useRef<HTMLDivElement | null>(null);
 
   const { data, hasNextPage, fetchNextPage, isFetchingNextPage, isPending: isFetchNotificationPending, isError: isFetchNotificationError } = useFetchNotifications();
   const notifications = data?.flatMap(page => page.notifications) ?? [];
   const unreadCount = data?.[0].unreadCount ?? 0;
 
-  useEffect(() => {
-
-    const observer = new IntersectionObserver((entries) => {
-
-      if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
-        fetchNextPage();
-      };
-
-    }, { threshold: 0.1 });
-
-    const currentTarget = observerTarget.current;
-    if (currentTarget) {
-      observer.observe(currentTarget);
-    };
-
-    return () => {
-
-      if (currentTarget) {
-
-        observer.unobserve(currentTarget);
-      };
-    };
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  const observerTarget = useInfiniteScrollObserver({ hasNextPage, isFetchingNextPage, fetchNextPage });
 
   const { mutate: markNotificationAsReadMutate } = useMarkNotificationAsRead();
   const { mutate: markAllNotificationsAsReadMutate } = useMarkAllNotificationsAsRead();

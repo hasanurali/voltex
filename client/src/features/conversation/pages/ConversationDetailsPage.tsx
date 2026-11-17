@@ -13,6 +13,7 @@ import { useMarkAllConversationMessagesAsRead } from "../hooks/useMarkAllConvers
 import { toast } from "sonner";
 import UserInfoSkeleton from "../components/UserInfoSkeleton";
 import { useConversationRoom, useMessagesRead, useSubscribeToUsers, useTypingIndicator } from "@/features/socket";
+import { useInfiniteScrollObserver } from "@/hooks";
 
 interface UserInfo {
     displayName: string;
@@ -26,7 +27,6 @@ const ConversationDetailsPage = () => {
 
     const [temporaryMessages, setTemporaryMessages] = useState(new Map<string, TemporaryMessage>());
 
-    const observerTarget = useRef<HTMLDivElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
     const messageListLastItemRef = useRef<HTMLDivElement>(null);
     const firstMessageRef = useRef<HTMLDivElement>(null);
@@ -51,31 +51,9 @@ const ConversationDetailsPage = () => {
     const messages = useMemo(() => data?.data ?? [], [data?.data]);
     const messagesLength = messages.length + temporaryMessages.size;
 
+    const observerTarget = useInfiniteScrollObserver({ hasNextPage, isFetchingNextPage, fetchNextPage });
+
     const { mutate: markAllConversationMessagesAsReadMutate } = useMarkAllConversationMessagesAsRead();
-
-    useEffect(() => {
-
-        const observer = new IntersectionObserver((entries) => {
-
-            if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
-                fetchNextPage();
-            };
-
-        }, { threshold: 0.1 });
-
-        const currentTarget = observerTarget.current;
-        if (currentTarget) {
-            observer.observe(currentTarget);
-        };
-
-        return () => {
-
-            if (currentTarget) {
-
-                observer.unobserve(currentTarget);
-            };
-        };
-    }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
     useEffect(() => {
 
