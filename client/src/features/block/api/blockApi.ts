@@ -1,5 +1,5 @@
 import { api } from '@/lib';
-import * as blockTypes from '../type.ts';
+import * as blockTypes from '../types.ts';
 import { BLOCK_ENDPOINTS } from './blockEndpoints.ts';
 
 export const blockUser = async (username: string): Promise<void> => {

@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { createReaction } from "../api/reactionApi"
-import type { CreateReactionPayload } from "../type";
+import type { CreateReactionPayload } from "../types";
 import { postKeys } from "@/features/post";
 import { commentKeys } from "@/features/comment/api/commentKeys";
 import { patchReaction } from "../utils/patchReaction";

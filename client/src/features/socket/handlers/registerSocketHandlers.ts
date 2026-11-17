@@ -1,7 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { socket } from '@/lib/socket';
 import { SOCKET_EVENTS } from '../constants';
-import type { Message } from '@/features/message/type';
+import type { Message } from '@/features/message/types';
 import { handleNotificationReceive } from './notificationHandler';
 import { handleMessageReceive } from './messageHandler';
 import { handleUserOnline, handleUserOffline, handleDisconnect } from './presenceHandler';

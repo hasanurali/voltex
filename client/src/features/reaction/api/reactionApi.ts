@@ -1,5 +1,5 @@
 import { api } from '@/lib';
-import * as reactionTypes from '../type';
+import * as reactionTypes from '../types';
 import { REACTION_ENDPOINTS } from "./reactionEndpoints";
 
 export const createReaction = async (payload: reactionTypes.CreateReactionPayload): Promise<void> => {

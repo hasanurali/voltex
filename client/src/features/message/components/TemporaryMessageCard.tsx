@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Check, LoaderCircle } from "lucide-react";
 import { ImageWithSkeleton } from "@/components/media";
-import type { TemporaryMessage } from "../type";
+import type { TemporaryMessage } from "../types";
 import { timeConverter } from "@/utils";
 
 interface MessageCardProps {

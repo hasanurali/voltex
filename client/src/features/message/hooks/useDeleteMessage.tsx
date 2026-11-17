@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deleteMessage } from "../api/messageApi";
 import { messageKeys } from "../api/messageKeys";
-import type { FetchMessagesResponse } from "../type";
+import type { FetchMessagesResponse } from "../types";
 
 
 interface MessagePages {

@@ -1,5 +1,5 @@
 import { api } from '@/lib';
-import type * as settingTypes from '../type.ts';
+import type * as settingTypes from '../types.ts';
 import { SETTING_ENDPOINTS } from "./settingEndpoints.ts";
 
 

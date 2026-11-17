@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { ImageWithSkeleton } from "@/components/media";
 import { timeConverter } from "@/utils";
-import type { Conversation } from "../type";
+import type { Conversation } from "../types";
 import { usePresenceStore } from "@/store";
 
 

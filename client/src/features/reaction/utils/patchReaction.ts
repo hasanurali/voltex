@@ -1,7 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { postKeys, type Post, type PostCacheValue } from "@/features/post";
 import { commentKeys, type CommentsCacheData } from "@/features/comment";
-import type { CreateReactionPayload } from "../type";
+import type { CreateReactionPayload } from "../types";
 
 
 interface Reactable {

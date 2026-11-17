@@ -1,7 +1,7 @@
 import type { ApiResponse } from "@/lib";
 import type { Author } from "../post";
 import type { ApiPaginationResponse } from "@/lib/types/api";
-import type { Pagination } from "../comment/type";
+import type { Pagination } from "../comment/types";
 
 export interface Conversation {
     _id: string,

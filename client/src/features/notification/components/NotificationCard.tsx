@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { EllipsisVertical, Play, Trash2 } from "lucide-react";
 import { ImageWithSkeleton } from "@/components/media";
 import { timeConverter } from "@/utils";
-import type { Notification } from "../type";
+import type { Notification } from "../types";
 import { NOTIFICATION_CONFIG } from "../constants";
 import { createPortal } from "react-dom";
 import { ConfirmDialog } from "@/components";

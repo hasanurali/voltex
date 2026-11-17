@@ -6,7 +6,7 @@ import { ImageWithSkeleton } from "@/components/media";
 import { useFetchConversationDetails } from "../hooks/useFetchConversationDetails";
 import { SentinelLoadingItem, Spinner } from "@/components";
 import { CreateMessageInput, MessageCard, TemporaryMessageCard, useFetchConversationMessages } from "@/features/message";
-import type { Message, TemporaryMessage } from "@/features/message/type";
+import type { Message, TemporaryMessage } from "@/features/message/types";
 import { messageKeys } from "@/features/message/api/messageKeys";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMarkAllConversationMessagesAsRead } from "../hooks/useMarkAllConversationMessagesAsRead";

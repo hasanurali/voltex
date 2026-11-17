@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { markNotificationAsRead } from "../api/notificationApi";
-import type { Notification, NotificationsInfiniteData } from "../type";
+import type { Notification, NotificationsInfiniteData } from "../types";
 import { notificationKeys } from "../api/queryKeys";
 
 export const useMarkNotificationAsRead = () => {

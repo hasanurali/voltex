@@ -1,5 +1,5 @@
 import { api } from '@/lib';
-import * as commentTypes from '../type';
+import * as commentTypes from '../types';
 import { COMMENT_ENDPOINTS } from './commentEndpoints';
 
 export const createComment = async (payload: commentTypes.CreateCommentPayload): Promise<commentTypes.CreateCommentResponse['data']> => {

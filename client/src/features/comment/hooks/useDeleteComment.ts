@@ -2,7 +2,7 @@ import { useMutation, useQueryClient, type QueryKey } from "@tanstack/react-quer
 import { deleteComment } from "../api/commentApi";
 import { commentKeys } from "../api/commentKeys";
 import { postKeys, type Post, type PostCacheValue } from "@/features/post";
-import type { Comment, CommentsCacheData, FetchCommentRepliesResponse, FetchCommentResponse } from "../type";
+import type { Comment, CommentsCacheData, FetchCommentRepliesResponse, FetchCommentResponse } from "../types";
 
 
 interface CommentPages {

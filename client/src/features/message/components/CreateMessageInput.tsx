@@ -8,7 +8,7 @@ import { createMessageSchema, type CreateMessageFormValues } from '../schemas/me
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useCreateMessage } from '../hooks/useCreateMessage';
 import { uploadToCloudinary } from '@/lib';
-import type { CreateMessagePayload, PayloadMedia, TemporaryMessage } from '../type';
+import type { CreateMessagePayload, PayloadMedia, TemporaryMessage } from '../types';
 import { useQueryClient } from '@tanstack/react-query';
 import { messageKeys } from '../api/messageKeys';
 import { conversationKeys } from '@/features/conversation';

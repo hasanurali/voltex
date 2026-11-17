@@ -2,7 +2,7 @@ import React, { useCallback, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CheckCheck, ChevronDown, ChevronLeft, ChevronRight, Trash2, X } from "lucide-react";
 import { ImageWithSkeleton } from "@/components/media";
-import type { Message } from "../type";
+import type { Message } from "../types";
 import { timeConverter } from "@/utils";
 import { ConfirmDialog } from "@/components";
 import { useDeleteMessage } from "../hooks/useDeleteMessage";

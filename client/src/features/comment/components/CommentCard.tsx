@@ -4,7 +4,7 @@ import { ChevronDown, ChevronUp, EllipsisVertical, Heart, MessageSquare, Pencil,
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import CommentForm from "./CommentForm";
-import type { Comment } from "../type";
+import type { Comment } from "../types";
 import { useFetchCommentReplies } from "../hooks/useFetchCommentReplies";
 import Line from "./Line";
 import Curve from "./Curve";
