@@ -14,7 +14,7 @@ import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
 import starterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import { Placeholder } from '@tiptap/extensions';
-import { createPostSchema, type CreatePostFormValues } from '../schema/postSchema';
+import { createPostSchema, type CreatePostFormValues } from '../schemas/postSchema';
 import type { CreatePostPayload, MediaPayloadItem } from '../types';
 import { useCreatePost } from '../hooks/useCreatePost';
 import { useUpdatePost } from '../hooks/useUpdatePost';

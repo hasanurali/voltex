@@ -6,7 +6,7 @@ import EmojiPicker, { type EmojiClickData } from 'emoji-picker-react';
 import { Button } from "@/components";
 import { ImageWithSkeleton } from "@/components/media";
 import { useAuthStore } from "@/store";
-import { createCommentSchema, type CreateCommentFormValues } from "../schema/commentSchema";
+import { createCommentSchema, type CreateCommentFormValues } from "../schemas/commentSchema";
 import { useCreateComment } from "../hooks/useCreateComment";
 import { fieldApiError } from "@/utils";
 import { useEffect, useRef, useState } from "react";
