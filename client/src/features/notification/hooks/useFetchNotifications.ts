@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { notificationKeys } from "../api/queryKeys";
+import { notificationKeys } from "../api/notificationKeys";
 import { fetchNotifications } from "../api/notificationApi";
 
 export const useFetchNotifications = (limit: number = 10) => {

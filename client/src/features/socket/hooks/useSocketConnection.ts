@@ -3,7 +3,7 @@ import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { socket, connectSocket, disconnectSocket } from '@/lib/socket';
 import { refreshAccessToken } from '@/lib/api';
 import { useAuthStore } from '@/store';
-import { notificationKeys } from '@/features/notification/api/queryKeys';
+import { notificationKeys } from '@/features/notification/api/notificationKeys';
 import { conversationKeys } from '@/features/conversation';
 import { messageKeys } from '@/features/message/api/messageKeys';
 import { userKeys } from '@/features/user/api/userKeys';

@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deleteNotification } from "../api/notificationApi";
-import { notificationKeys } from "../api/queryKeys";
+import { notificationKeys } from "../api/notificationKeys";
 import type { Notification, NotificationsInfiniteData } from "../types";
 
 export const useDeleteNotification = () => {
