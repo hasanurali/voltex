@@ -2,7 +2,7 @@ import { ArrowUpRight, MessageCircle, Search, Sparkles, UsersRound } from 'lucid
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ROUTES } from './routes';
 
-const RightSideBar = () => {
+const RightSidebar = () => {
 
     const navigate = useNavigate();
     const isPeopleSearchPage = useLocation().pathname === ROUTES.searchUser;
@@ -88,4 +88,4 @@ const RightSideBar = () => {
     )
 };
 
-export default RightSideBar;
+export default RightSidebar;

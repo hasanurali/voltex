@@ -5,7 +5,7 @@ import type { FollowUserItem } from '@/features/follow/types';
 import FollowUserCard from './FollowUserCard';
 import { SentinelLoadingItem } from '@/components';
 
-interface FollowUserSideBarProps {
+interface FollowUserSidebarProps {
     username: string;
     relationship: 'followers' | 'following';
     count?: number;
@@ -15,7 +15,7 @@ interface FollowUserSideBarProps {
     onFollowSection: (state: 'followers' | 'following' | null) => void;
 };
 
-const FollowUserSideBar = ({ username, relationship, count, isClosing = false, onClose, onRelationshipChange, onFollowSection }: FollowUserSideBarProps) => {
+const FollowUserSidebar = ({ username, relationship, count, isClosing = false, onClose, onRelationshipChange, onFollowSection }: FollowUserSidebarProps) => {
 
     const [isEntering, setIsEntering] = useState(true);
 
@@ -123,4 +123,4 @@ const FollowUserSideBar = ({ username, relationship, count, isClosing = false, o
     );
 };
 
-export default FollowUserSideBar;
+export default FollowUserSidebar;

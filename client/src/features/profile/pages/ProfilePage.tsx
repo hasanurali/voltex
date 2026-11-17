@@ -12,7 +12,7 @@ import TopBar from '@/app/TopBar';
 import ProfileEditForm from '../components/ProfileEditForm';
 import ProfileImageSection from '../components/ProfileImageSection';
 import UserInfo from '../components/UserInfo';
-import FollowUserSideBar from '../components/FollowUserSideBar';
+import FollowUserSidebar from '../components/FollowUserSidebar';
 import BlockedUserSidebar from '../components/BlockedUserSidebar';
 import { useFollowToggle } from '@/hooks';
 import { useFetchUserPost } from '@/features/post';
@@ -249,7 +249,7 @@ const ProfilePage = () => {
             {
                 (followSection && viewedProfile) && (
                     <div onMouseDown={(e) => (e.target === e.currentTarget) && closeFollowSidebar()} className='fixed inset-0 z-40 flex items-stretch justify-end bg-black/40'>
-                        <FollowUserSideBar
+                        <FollowUserSidebar
                             username={viewedProfile.user.username}
                             relationship={followSection}
                             count={followSection === 'followers' ? viewedProfile.user.followersCount : viewedProfile.user.followingCount}
