@@ -16,6 +16,7 @@ import { createPortal } from 'react-dom';
 import type { EmojiClickData } from 'emoji-picker-react';
 import EmojiPicker from 'emoji-picker-react';
 import { useTypingEmitter } from '@/features/socket';
+import { useEmojiPickerPosition } from '@/hooks';
 
 
 type CreateMessageInputProps = {
@@ -40,7 +41,6 @@ const CreateMessageInput = ({ createId, createIdType, setMessage, setProgress, c
     const [currentMediaIndex, setCurrentMediaIndex] = useState<number | null>(null);
     const [mediaContainerWidth, setMediaContainerWidth] = useState(0);
     const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState(false);
-    const [emojiPickerPosition, setEmojiPickerPosition] = useState<{ top: number; left: number; width: number } | null>(null);
 
     const mediaInputRef = useRef<HTMLInputElement>(null);
     const messageMediaPreviewUrlsRef = useRef(new Set<string>());
@@ -367,42 +367,7 @@ const CreateMessageInput = ({ createId, createIdType, setMessage, setProgress, c
         };
     }, [isEmojiPickerOpen]);
 
-    useEffect(() => {
-
-        if (!isEmojiPickerOpen) {
-            setEmojiPickerPosition(null);
-            return;
-        };
-
-        const updateEmojiPickerPosition = () => {
-
-            const button = emojiButtonRef.current;
-            if (!button) {
-                return;
-            };
-
-            const rect = button.getBoundingClientRect();
-            const width = Math.min(350, Math.max(0, window.innerWidth - 24));
-            const height = 340;
-            const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
-            const belowTop = rect.bottom + 8;
-            const top = belowTop + height <= window.innerHeight - 12 ?
-                belowTop
-                :
-                Math.max(12, rect.top - height - 8);
-
-            setEmojiPickerPosition({ top, left, width });
-        };
-
-        updateEmojiPickerPosition();
-        window.addEventListener('resize', updateEmojiPickerPosition);
-        window.addEventListener('scroll', updateEmojiPickerPosition, true);
-
-        return () => {
-            window.removeEventListener('resize', updateEmojiPickerPosition);
-            window.removeEventListener('scroll', updateEmojiPickerPosition, true);
-        };
-    }, [isEmojiPickerOpen]);
+    const emojiPickerPosition = useEmojiPickerPosition(isEmojiPickerOpen, emojiButtonRef);
 
     const messageMedia = messageMediaFiles[0]?.mediaType === 'image' ? messageMediaFiles : [];
     const currentViewerMedia = currentMediaIndex !== null ? messageMedia[currentMediaIndex] : null;

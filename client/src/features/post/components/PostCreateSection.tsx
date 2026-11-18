@@ -22,6 +22,7 @@ import { MAX_IMAGES, MAX_VIDEO_SIZE } from '../constants';
 import { fieldApiError, filterDirtyInputs } from '@/utils';
 import { usePostDetails } from '../hooks/usePostDetails';
 import { ImageWithSkeleton } from '@/components/media';
+import { useEmojiPickerPosition } from '@/hooks';
 
 
 interface SelectedMedia {
@@ -84,7 +85,6 @@ interface PostCreateSectionProps {
 const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId = null, className = '' }: PostCreateSectionProps) => {
 
     const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState(false);
-    const [emojiPickerPosition, setEmojiPickerPosition] = useState<{ top: number; left: number; width: number } | null>(null);
     const [selectedMedia, setSelectedMedia] = useState<SelectedMedia[]>([]);
     const [canRemoveAllMedia, setCanRemoveAllMedia] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
@@ -188,42 +188,7 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
         };
     }, [isEmojiPickerOpen]);
 
-    useEffect(() => {
-
-        if (!isEmojiPickerOpen) {
-            setEmojiPickerPosition(null);
-            return;
-        };
-
-        const updateEmojiPickerPosition = () => {
-
-            const button = emojiButtonRef.current;
-            if (!button) {
-                return;
-            };
-
-            const rect = button.getBoundingClientRect();
-            const width = Math.min(350, Math.max(0, window.innerWidth - 24));
-            const height = 340;
-            const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
-            const belowTop = rect.bottom + 8;
-            const top = belowTop + height <= window.innerHeight - 12 ?
-                belowTop
-                :
-                Math.max(12, rect.top - height - 8);
-
-            setEmojiPickerPosition({ top, left, width });
-        };
-
-        updateEmojiPickerPosition();
-        window.addEventListener('resize', updateEmojiPickerPosition);
-        window.addEventListener('scroll', updateEmojiPickerPosition, true);
-
-        return () => {
-            window.removeEventListener('resize', updateEmojiPickerPosition);
-            window.removeEventListener('scroll', updateEmojiPickerPosition, true);
-        };
-    }, [isEmojiPickerOpen]);
+    const emojiPickerPosition = useEmojiPickerPosition(isEmojiPickerOpen, emojiButtonRef);
 
     const preventDragDrop = (e: React.DragEvent<HTMLFormElement>) => {
         e.preventDefault();
