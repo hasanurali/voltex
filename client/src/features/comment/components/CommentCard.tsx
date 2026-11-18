@@ -2,7 +2,6 @@ import { ImageWithSkeleton } from "@/components/media";
 import { numberConverter, timeConverter } from "@/utils";
 import { ChevronDown, ChevronUp, EllipsisVertical, Heart, MessageSquare, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import CommentForm from "./CommentForm";
 import type { Comment } from "../types";
 import { useFetchCommentReplies } from "../hooks/useFetchCommentReplies";
@@ -11,14 +10,12 @@ import Curve from "./Curve";
 import { createPortal } from "react-dom";
 import { ConfirmDialog } from "@/components";
 import { useDeleteComment } from "../hooks/useDeleteComment";
-import { useReactionToggle } from "@/hooks";
+import { useNavigateToProfile, useReactionToggle } from "@/hooks";
 import { useAuthStore } from "@/store";
-
 
 interface CommentCardProps {
     comment: Comment;
 };
-
 
 const CommentCard = ({ comment }: CommentCardProps) => {
 
@@ -28,13 +25,13 @@ const CommentCard = ({ comment }: CommentCardProps) => {
     const [isEditComment, setIsEditComment] = useState(false);
     const [isDeleteCommentModelOpen, setIsDeleteCommentModelOpen] = useState(false);
 
-    const navigate = useNavigate();
+    const navigateToProfile = useNavigateToProfile();
 
     const { data, hasNextPage, fetchNextPage, isFetchingNextPage, isPending: isFetchCommentPending } = useFetchCommentReplies(comment._id, 10, areRepliesExpanded);
     const replies = data ?? [];
 
-    const openAuthorProfile = () => {
-        navigate(`/profile/${comment.author.username}`);
+    const handleNavigateToProfile = () => {
+        navigateToProfile(comment.author.username);
     };
 
     const { mutate: deleteCommentMutate } = useDeleteComment(comment.post, comment.repliesCount, comment.parentComment);
@@ -62,7 +59,7 @@ const CommentCard = ({ comment }: CommentCardProps) => {
                 {/* Avatar */}
                 <button
                     type="button"
-                    onClick={openAuthorProfile}
+                    onClick={handleNavigateToProfile}
                     className={`${comment.depth >= 1 ? 'w-8' : 'w-10'} flex flex-col items-start gap-1.75 pb-9 shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-800 relative`}
                 >
                     <ImageWithSkeleton
@@ -88,7 +85,7 @@ const CommentCard = ({ comment }: CommentCardProps) => {
                             <div className="flex flex-wrap  items-center gap-x-2">
                                 <button
                                     type="button"
-                                    onClick={openAuthorProfile}
+                                    onClick={handleNavigateToProfile}
                                     className="max-w-full truncate text-left text-sm font-semibold text-secondary-900 hover:underline"
                                 >
                                     {comment.author.displayName}

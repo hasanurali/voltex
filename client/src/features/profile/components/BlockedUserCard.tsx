@@ -1,15 +1,15 @@
-import { useNavigate } from 'react-router-dom';
 import type { Author } from '@/features/post';
+import { useNavigateToProfile } from '@/hooks';
 
 interface BlockedUserCardProps {
     user: Author;
     onClose?: () => void;
     onUnblock: (username: string) => void;
-}
+};
 
 const BlockedUserCard = ({ user, onClose, onUnblock }: BlockedUserCardProps) => {
-    
-    const navigate = useNavigate();
+
+    const navigateToProfile = useNavigateToProfile();
 
     return (
         <div className='flex items-center gap-2 rounded-xl p-3 transition-colors hover:bg-secondary-50'>
@@ -17,7 +17,7 @@ const BlockedUserCard = ({ user, onClose, onUnblock }: BlockedUserCardProps) => 
                 type='button'
                 onClick={() => {
                     onClose?.();
-                    navigate(`/profile/${user.username}`);
+                    navigateToProfile(user.username);
                 }}
                 className='group flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left'
             >

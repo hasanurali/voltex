@@ -13,7 +13,7 @@ import { useMarkAllConversationMessagesAsRead } from "../hooks/useMarkAllConvers
 import { toast } from "sonner";
 import UserInfoSkeleton from "../components/UserInfoSkeleton";
 import { useConversationRoom, useMessagesRead, useSubscribeToUsers, useTypingIndicator } from "@/features/socket";
-import { useInfiniteScrollObserver } from "@/hooks";
+import { useInfiniteScrollObserver, useNavigateToProfile } from "@/hooks";
 
 interface UserInfo {
     displayName: string;
@@ -41,6 +41,7 @@ const ConversationDetailsPage = () => {
     const location = useLocation();
 
     const navigate = useNavigate();
+    const navigateToProfile = useNavigateToProfile();
 
     const { data: conversationDetails, isPending: isFetchConversationPending, isError } = useFetchConversationDetails(id ?? '');
     const conversationId = conversationDetails?._id;
@@ -116,9 +117,13 @@ const ConversationDetailsPage = () => {
     const messagedUser = conversationDetails?.participants.filter(participant => participant._id !== auth?.user._id)[0];
     const userInfo: UserInfo | null = location.state;
 
-    const navigateToProfile = (e: React.MouseEvent) => {
+    const handleNavigateToProfile = (e: React.MouseEvent) => {
         e.stopPropagation();
-        navigate(`/profile/${messagedUser?.username || userInfo?.username}`);
+        
+        const username = messagedUser?.username || userInfo?.username;
+        if (username) {
+            navigateToProfile(username);
+        };
     };
 
     const setPreviousMessagesLength = () => {
@@ -171,7 +176,7 @@ const ConversationDetailsPage = () => {
                 <span className="flex gap-3">
                     <button
                         type="button"
-                        onClick={navigateToProfile}
+                        onClick={handleNavigateToProfile}
                         className="cursor-pointer relative"
                     >
                         <ImageWithSkeleton
@@ -188,7 +193,7 @@ const ConversationDetailsPage = () => {
                             <UserInfoSkeleton />
                             :
                             <span className="flex flex-col">
-                                <span onClick={navigateToProfile} className="text-[18px] font-medium cursor-pointer">{messagedUser?.displayName || userInfo?.displayName}</span>
+                                <span onClick={handleNavigateToProfile} className="text-[18px] font-medium cursor-pointer">{messagedUser?.displayName || userInfo?.displayName}</span>
                                 <span className="text-sm text-secondary-500">{isTyping ? 'typing...' : isOnline ? 'online' : 'offline'}</span>
                             </span>
                     }

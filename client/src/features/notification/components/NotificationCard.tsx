@@ -8,13 +8,12 @@ import { createPortal } from "react-dom";
 import { ConfirmDialog } from "@/components";
 import { useState } from "react";
 import { useDeleteNotification } from "../hooks/useDeleteNotification";
-
+import { useNavigateToProfile } from "@/hooks";
 
 interface NotificationCardProps {
   notification: Notification;
   onOpen?: (notification: Notification) => void;
 };
-
 
 const NotificationCard = ({ notification, onOpen }: NotificationCardProps) => {
 
@@ -22,6 +21,7 @@ const NotificationCard = ({ notification, onOpen }: NotificationCardProps) => {
   const [isDeleteNotificationModelOpen, setIsDeleteNotificationModelOpen] = useState(false);
 
   const navigate = useNavigate();
+  const navigateToProfile = useNavigateToProfile();
 
   const { triggeredBy, type, metadata, isRead, createdAt } = notification;
   const { text, icon: Icon, badgeClassName } = NOTIFICATION_CONFIG[type];
@@ -37,7 +37,7 @@ const NotificationCard = ({ notification, onOpen }: NotificationCardProps) => {
     };
 
     if (type === "follow") {
-      navigate(`/profile/${triggeredBy.username}`);
+      navigateToProfile(triggeredBy.username);
       return;
     };
 

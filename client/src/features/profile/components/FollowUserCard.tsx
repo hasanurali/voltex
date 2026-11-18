@@ -1,22 +1,20 @@
-import { useNavigate } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import type { FollowUserItem } from '@/features/follow';
-
+import { useNavigateToProfile } from '@/hooks';
 
 interface FollowUserCardProps {
     user: FollowUserItem;
     onFollowSection: (state: 'followers' | 'following' | null) => void;
 };
 
-
 const FollowUserCard = ({ user, onFollowSection }: FollowUserCardProps) => {
 
-    const navigate = useNavigate();
+    const navigateToProfile = useNavigateToProfile();
 
     return (
         <div onClick={() => {
             onFollowSection(null);
-            navigate(`/profile/${user.username}`)
+            navigateToProfile(user.username)
         }}
             className='group flex w-full items-center gap-3 rounded-xl p-3 text-left transition-colors hover:bg-secondary-50 cursor-pointer'
         >

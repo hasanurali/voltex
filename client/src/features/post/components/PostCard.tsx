@@ -8,13 +8,11 @@ import { useAuthStore, usePostStore } from "@/store";
 import { useDeletePost } from "../hooks/useDeletePost";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components";
-import { useReactionToggle } from "@/hooks";
-
+import { useNavigateToProfile, useReactionToggle } from "@/hooks";
 
 interface PostCardProps {
     post: Post;
 };
-
 
 const PostCard = ({ post }: PostCardProps) => {
 
@@ -25,7 +23,8 @@ const PostCard = ({ post }: PostCardProps) => {
 
     const postRef = useRef<HTMLDivElement>(null);
 
-    const navigate = useNavigate();
+    const navigate = useNavigate()
+    const navigateToProfile = useNavigateToProfile();
 
     const auth = useAuthStore((state) => state.auth);
     const setUpdatePostId = usePostStore((state) => state.setUpdatePostId);
@@ -39,7 +38,7 @@ const PostCard = ({ post }: PostCardProps) => {
 
     const handleProfileNavigate = (e: React.MouseEvent<HTMLElement>) => {
         e.stopPropagation();
-        navigate(`/profile/${post.author.username}`);
+        navigateToProfile(post.author.username);
     };
 
     useEffect(() => {

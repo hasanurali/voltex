@@ -1,15 +1,12 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Button, ConfirmDialog } from '@/components'
 import type { SearchedUser } from '../types';
-import { useFollowToggle } from '@/hooks';
-
+import { useFollowToggle, useNavigateToProfile } from '@/hooks';
 
 interface UserCardProps {
     user: SearchedUser;
     currentUserName: string | null;
 };
-
 
 const UserCard = ({ user, currentUserName }: UserCardProps) => {
 
@@ -18,7 +15,7 @@ const UserCard = ({ user, currentUserName }: UserCardProps) => {
     const [isMouseLeave, setisMouseLeave] = useState(isFollowing);
     const [isConfirmDialogOpen, setIsConfirmDialogOpen] = useState(false);
 
-    const navigate = useNavigate();
+    const navigateToProfile = useNavigateToProfile();
 
     const { handleFollowUser, handleUnFollowUser } = useFollowToggle(currentUserName as string, user.username);
 
@@ -39,7 +36,7 @@ const UserCard = ({ user, currentUserName }: UserCardProps) => {
     };
 
     return (
-        <div onClick={() => navigate(`/profile/${user.username}`)} className='min-h-20 flex justify-between items-center p-2 min-[400px]:p-3 border-b border-neutral-100 cursor-pointer hover:bg-secondary-50'>
+        <div onClick={() => navigateToProfile(user.username)} className='min-h-20 flex justify-between items-center p-2 min-[400px]:p-3 border-b border-neutral-100 cursor-pointer hover:bg-secondary-50'>
             <div className="flex items-center gap-3">
                 <img className="w-12 min-[400px]:w-14 rounded-full" src={user.avatar} alt={user.displayName} />
                 <div>

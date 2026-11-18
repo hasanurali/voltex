@@ -3,22 +3,22 @@ import { ImageWithSkeleton } from "@/components/media";
 import { timeConverter } from "@/utils";
 import type { Conversation } from "../types";
 import { usePresenceStore } from "@/store";
-
+import { useNavigateToProfile } from "@/hooks";
 
 interface ConversationCardProps {
   conversation: Conversation;
 };
 
-
 const ConversationCard = ({ conversation }: ConversationCardProps) => {
 
   const navigate = useNavigate();
+  const navigateToProfile = useNavigateToProfile();
 
   const { _id, participant, lastMessage, unreadMessages } = conversation;
 
-  const navigateToProfile = (e: React.MouseEvent) => {
+  const handleNavigateToProfile = (e: React.MouseEvent) => {
     e.stopPropagation();
-    navigate(`/profile/${participant.username}`);
+    navigateToProfile(participant.username);
   };
 
   const isOnline = usePresenceStore((state) => state.userStatuses[participant._id]);
@@ -28,7 +28,7 @@ const ConversationCard = ({ conversation }: ConversationCardProps) => {
 
       <button
         type="button"
-        onClick={navigateToProfile}
+        onClick={handleNavigateToProfile}
         className="cursor-pointer relative"
       >
         <ImageWithSkeleton
@@ -46,7 +46,7 @@ const ConversationCard = ({ conversation }: ConversationCardProps) => {
 
         {/* name and time */}
         <div className="flex items-center justify-between gap-3">
-          <h2 onClick={navigateToProfile} className="truncate text-sm font-semibold text-secondary-950 hover:underline">
+          <h2 onClick={handleNavigateToProfile} className="truncate text-sm font-semibold text-secondary-950 hover:underline">
             {participant.displayName}
           </h2>
           <time

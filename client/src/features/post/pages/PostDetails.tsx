@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Expand, Globe2, Heart, LockKeyhole, MessageCircle, X } from "lucide-react";
 import TopBar from "@/app/TopBar";
 import { numberConverter, timeConverter } from "@/utils";
@@ -8,13 +8,13 @@ import { usePostDetails } from "../hooks/usePostDetails";
 import { Button } from "@/components";
 import PostDetailsSkeleton from "../components/PostDetailsSkeleton";
 import { CommentSection } from "@/features/comment";
-import { useReactionToggle } from "@/hooks";
+import { useNavigateToProfile, useReactionToggle } from "@/hooks";
 
 const PostDetails = () => {
 
     const [activeViewerIndex, setActiveViewerIndex] = useState<number | null>(null);
 
-    const navigate = useNavigate();
+    const navigateToProfile = useNavigateToProfile();
 
     const { postId } = useParams<{ postId: string }>();
 
@@ -54,7 +54,10 @@ const PostDetails = () => {
     }, [activeImagePosition, activeViewerIndex, activeViewerMedia?.mediaType, viewerImages]);
 
     const handleProfileNavigation = () => {
-        navigate(`/profile/${post?.author.username}`);
+        const username = post?.author.username;
+        if (username) {
+            navigateToProfile(username);
+        };
     };
 
     const { createReactionMutate, removeReactionMutate } = useReactionToggle({ targetType: 'post', targetId: post?._id as string });
@@ -153,7 +156,7 @@ const PostDetails = () => {
                                             )
                                         }
                                     </div>
-                                </section >
+                                </section>
 
                                 {/* Media rendering section */}
                                 {
