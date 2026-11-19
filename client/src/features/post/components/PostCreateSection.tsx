@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -22,7 +22,7 @@ import { MAX_IMAGES, MAX_VIDEO_SIZE } from '../constants';
 import { fieldApiError, filterDirtyInputs } from '@/utils';
 import { usePostDetails } from '../hooks/usePostDetails';
 import { ImageWithSkeleton } from '@/components/media';
-import { useEmojiPickerPosition } from '@/hooks';
+import { useCloseOnOutsideClick, useEmojiPickerPosition } from '@/hooks';
 
 
 interface SelectedMedia {
@@ -173,20 +173,8 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
         setIsEmojiPickerOpen(false);
     };
 
-    useEffect(() => {
-
-        const removeEmojiPicker = () => {
-            if (isEmojiPickerOpen) {
-                setIsEmojiPickerOpen(false);
-            };
-        };
-
-        window.addEventListener('click', removeEmojiPicker);
-
-        return () => {
-            window.removeEventListener('click', removeEmojiPicker);
-        };
-    }, [isEmojiPickerOpen]);
+    const closeEmojiPicker = useCallback(() => setIsEmojiPickerOpen(false), []);
+    useCloseOnOutsideClick(isEmojiPickerOpen, closeEmojiPicker);
 
     const emojiPickerPosition = useEmojiPickerPosition(isEmojiPickerOpen, emojiButtonRef);
 

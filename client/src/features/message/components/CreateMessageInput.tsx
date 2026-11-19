@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, Image, PlusCircle, SendHorizontal, Smile, Video, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { MAX_MESSAGE_IMAGE_SIZE, MAX_MESSAGE_IMAGES_LENGTH, MAX_MESSAGE_VIDEO_SIZE } from '../constants';
 import { fieldApiError, validateImageFile } from '@/utils';
@@ -16,7 +16,7 @@ import { createPortal } from 'react-dom';
 import type { EmojiClickData } from 'emoji-picker-react';
 import EmojiPicker from 'emoji-picker-react';
 import { useTypingEmitter } from '@/features/socket';
-import { useEmojiPickerPosition } from '@/hooks';
+import { useCloseOnOutsideClick, useEmojiPickerPosition } from '@/hooks';
 
 
 type CreateMessageInputProps = {
@@ -352,20 +352,8 @@ const CreateMessageInput = ({ createId, createIdType, setMessage, setProgress, c
         };
     }, []);
 
-    useEffect(() => {
-
-        const removeEmojiPicker = () => {
-            if (isEmojiPickerOpen) {
-                setIsEmojiPickerOpen(false);
-            };
-        };
-
-        window.addEventListener('click', removeEmojiPicker);
-
-        return () => {
-            window.removeEventListener('click', removeEmojiPicker);
-        };
-    }, [isEmojiPickerOpen]);
+    const closeEmojiPicker = useCallback(() => setIsEmojiPickerOpen(false), []);
+    useCloseOnOutsideClick(isEmojiPickerOpen, closeEmojiPicker);
 
     const emojiPickerPosition = useEmojiPickerPosition(isEmojiPickerOpen, emojiButtonRef);
 

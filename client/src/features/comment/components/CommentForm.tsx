@@ -9,10 +9,10 @@ import { useAuthStore } from "@/store";
 import { createCommentSchema, type CreateCommentFormValues } from "../schemas/commentSchema";
 import { useCreateComment } from "../hooks/useCreateComment";
 import { fieldApiError } from "@/utils";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useUpdateComment } from "../hooks/useUpdateComment";
-import { useEmojiPickerPosition } from "@/hooks";
+import { useCloseOnOutsideClick, useEmojiPickerPosition } from "@/hooks";
 
 
 interface CreateCommentSectionProps {
@@ -40,20 +40,8 @@ const CommentForm = ({ postId, parentComment, commentUpdateData, onClose }: Crea
     resolver: zodResolver(createCommentSchema)
   });
 
-  useEffect(() => {
-
-    const removeEmojiPicker = () => {
-      if (isEmojiPickerOpen) {
-        setIsEmojiPickerOpen(false);
-      };
-    };
-
-    window.addEventListener('click', removeEmojiPicker);
-
-    return () => {
-      window.removeEventListener('click', removeEmojiPicker);
-    };
-  }, [isEmojiPickerOpen]);
+  const closeEmojiPicker = useCallback(() => setIsEmojiPickerOpen(false), []);
+  useCloseOnOutsideClick(isEmojiPickerOpen, closeEmojiPicker);
 
   const emojiPickerPosition = useEmojiPickerPosition(isEmojiPickerOpen, emojiButtonRef);
 
