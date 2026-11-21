@@ -1,24 +1,15 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
 import { fetchConversationMessages } from "../api/messageApi";
 import { messageKeys } from "../api/messageKeys";
+import { useInfinitePaginatedQuery } from "@/hooks";
 
 export const useFetchConversationMessages = (conversationId: string, limit: number = 10) => {
-    return useInfiniteQuery({
+    return useInfinitePaginatedQuery({
         queryKey: messageKeys.conversationMessages(conversationId, limit),
-        queryFn: ({ pageParam }) => fetchConversationMessages({ conversationId, page: pageParam, limit }),
-        initialPageParam: 1,
-        getNextPageParam: (lastPage) => {
-
-            if (!lastPage.pagination?.hasNextPage) {
-                return undefined;
-            };
-
-            return lastPage.pagination?.page + 1;
-        },
-        enabled: !!conversationId,
-        select: (data) => ({
-            data: data.pages.slice().reverse().flatMap((page) => page.messages),
-            cursorLength: data.pageParams.length
-        })
+        queryFn: (page) => fetchConversationMessages({ conversationId, page, limit }),
+        select: (pages, pageParams) => ({
+            data: pages.slice().reverse().flatMap((page) => page.messages),
+            cursorLength: pageParams.length
+        }),
+        enabled: !!conversationId
     });
 };

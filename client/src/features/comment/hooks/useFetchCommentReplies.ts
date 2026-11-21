@@ -1,21 +1,12 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
 import { fetchCommentReplies } from "../api/commentApi";
 import { commentKeys } from "../api/commentKeys";
+import { useInfinitePaginatedQuery } from "@/hooks";
 
 export const useFetchCommentReplies = (commentId: string, limit: number = 10, enabled: boolean = true) => {
-    return useInfiniteQuery({
+    return useInfinitePaginatedQuery({
         queryKey: commentKeys.commentReplies(commentId, limit),
-        queryFn: ({ pageParam }) => fetchCommentReplies({ commentId, page: pageParam, limit }),
-        initialPageParam: 1,
-        getNextPageParam: (lastPage) => {
-
-            if (!lastPage.pagination?.hasNextPage) {
-                return undefined;
-            };
-
-            return lastPage.pagination?.page + 1;
-        },
-        enabled: !!commentId && enabled,
-        select: (data) => data.pages.flatMap((page) => page.commentReplies)
+        queryFn: (page) => fetchCommentReplies({ commentId, page, limit }),
+        select: (pages) => pages.flatMap((page) => page.commentReplies),
+        enabled: !!commentId && enabled
     });
 };
