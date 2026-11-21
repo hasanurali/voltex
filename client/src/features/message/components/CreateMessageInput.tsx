@@ -14,9 +14,9 @@ import { messageKeys } from '../api/messageKeys';
 import { conversationKeys } from '@/features/conversation';
 import { createPortal } from 'react-dom';
 import type { EmojiClickData } from 'emoji-picker-react';
-import EmojiPicker from 'emoji-picker-react';
 import { useTypingEmitter } from '@/features/socket';
 import { useCloseOnOutsideClick, useEmojiPickerPosition } from '@/hooks';
+import { EmojiPickerItem } from '@/components';
 
 
 type CreateMessageInputProps = {
@@ -492,28 +492,14 @@ const CreateMessageInput = ({ createId, createIdType, setMessage, setProgress, c
                         <Smile size={20} strokeWidth={1.8} />
                     </button>
                     {
-                        isEmojiPickerOpen && emojiPickerPosition && createPortal(
-                            <div
-                                onClick={(e) => e.stopPropagation()}
-                                style={{
-                                    position: 'fixed',
-                                    top: emojiPickerPosition.top,
-                                    left: emojiPickerPosition.left,
-                                    width: emojiPickerPosition.width,
-                                    zIndex: 1000,
-                                }}
-                                className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_18px_40px_rgba(15,23,42,0.18)] ring-1 ring-black/5"
-                            >
-                                <EmojiPicker
-                                    onEmojiClick={addEmoji}
-                                    width={emojiPickerPosition.width}
-                                    height={340}
-                                    searchPlaceHolder="Search emoji"
-                                    previewConfig={{ showPreview: false }}
-                                />
-                            </div>,
-                            document.body
-                        )
+                        (isEmojiPickerOpen && emojiPickerPosition) && createPortal(
+                            <EmojiPickerItem
+                                onAddEmoji={addEmoji}
+                                width={emojiPickerPosition.width}
+                                top={emojiPickerPosition.top}
+                                left={emojiPickerPosition.left}
+                            />
+                            , document.body)
                     }
                 </div>
                 <button

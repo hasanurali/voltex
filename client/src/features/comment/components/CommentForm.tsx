@@ -2,8 +2,8 @@ import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Smile } from "lucide-react";
-import EmojiPicker, { type EmojiClickData } from 'emoji-picker-react';
-import { Button } from "@/components";
+import { type EmojiClickData } from 'emoji-picker-react';
+import { Button, EmojiPickerItem } from "@/components";
 import { ImageWithSkeleton } from "@/components/media";
 import { useAuthStore } from "@/store";
 import { createCommentSchema, type CreateCommentFormValues } from "../schemas/commentSchema";
@@ -171,28 +171,14 @@ const CommentForm = ({ postId, parentComment, commentUpdateData, onClose }: Crea
           </button>
 
           {
-            isEmojiPickerOpen && emojiPickerPosition && createPortal(
-              <div
-                onClick={(e) => e.stopPropagation()}
-                style={{
-                  position: 'fixed',
-                  top: emojiPickerPosition.top,
-                  left: emojiPickerPosition.left,
-                  width: emojiPickerPosition.width,
-                  zIndex: 1000,
-                }}
-                className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_18px_40px_rgba(15,23,42,0.18)] ring-1 ring-black/5"
-              >
-                <EmojiPicker
-                  onEmojiClick={addEmoji}
-                  width={emojiPickerPosition.width}
-                  height={340}
-                  searchPlaceHolder="Search emoji"
-                  previewConfig={{ showPreview: false }}
-                />
-              </div>,
-              document.body
-            )
+            (isEmojiPickerOpen && emojiPickerPosition) && createPortal(
+              <EmojiPickerItem
+                onAddEmoji={addEmoji}
+                width={emojiPickerPosition.width}
+                top={emojiPickerPosition.top}
+                left={emojiPickerPosition.left}
+              />
+              , document.body)
           }
         </>
 

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import EmojiPicker, { type EmojiClickData } from 'emoji-picker-react';
+import { type EmojiClickData } from 'emoji-picker-react';
 import { CircleAlert, Globe2, Image as ImageIcon, LoaderCircle, Smile, Trash2, UsersRound, Video, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuthStore, usePostStore } from '@/store';
@@ -23,6 +23,7 @@ import { fieldApiError, filterDirtyInputs } from '@/utils';
 import { usePostDetails } from '../hooks/usePostDetails';
 import { ImageWithSkeleton } from '@/components/media';
 import { useCloseOnOutsideClick, useEmojiPickerPosition } from '@/hooks';
+import { EmojiPickerItem } from '@/components';
 
 
 interface SelectedMedia {
@@ -569,28 +570,14 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
                                 <Smile className="h-5 w-5" />
                             </button>
                             {
-                                isEmojiPickerOpen && emojiPickerPosition && createPortal(
-                                    <div
-                                        onClick={(e) => e.stopPropagation()}
-                                        style={{
-                                            position: 'fixed',
-                                            top: emojiPickerPosition.top,
-                                            left: emojiPickerPosition.left,
-                                            width: emojiPickerPosition.width,
-                                            zIndex: 1000,
-                                        }}
-                                        className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_18px_40px_rgba(15,23,42,0.18)] ring-1 ring-black/5"
-                                    >
-                                        <EmojiPicker
-                                            onEmojiClick={addEmoji}
-                                            width={emojiPickerPosition.width}
-                                            height={340}
-                                            searchPlaceHolder="Search emoji"
-                                            previewConfig={{ showPreview: false }}
-                                        />
-                                    </div>,
-                                    document.body
-                                )
+                                (isEmojiPickerOpen && emojiPickerPosition) && createPortal(
+                                    <EmojiPickerItem
+                                        onAddEmoji={addEmoji}
+                                        width={emojiPickerPosition.width}
+                                        top={emojiPickerPosition.top}
+                                        left={emojiPickerPosition.left}
+                                    />
+                                    , document.body)
                             }
                         </div>
                     </div>
