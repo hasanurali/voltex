@@ -1,22 +1,14 @@
-import { useEffect } from "react";
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowRight, CircleCheckBig, CircleX } from "lucide-react";
 import { Button, Input, Spinner } from "@/components";
 import { registerSchema, type RegisterFormValues } from '../schemas/authSchema';
 import { useRegisterUser } from '../hooks/useRegisterUser';
-import { fieldApiError, setSessionItem, getSessionItem } from '@/utils';
+import { fieldApiError } from '@/utils';
 import { useDebounce } from '@/hooks';
 import { AUTH_SESSION_KEYS } from '../sessionKeys';
 import { useCheckUsername } from "@/features/profile";
-
-
-interface RegisterDraftValues {
-    displayName: string,
-    username: string,
-    email: string
-};
-
+import { useAuthSession } from "../hooks/useAuthSession";
 
 const RegisterForm = () => {
 
@@ -28,27 +20,16 @@ const RegisterForm = () => {
         control,
         name: ['displayName', 'username', 'email']
     });
-    const debouncedValue = useDebounce(watchedFields, 500);
+    const [displayName, username, email] = useDebounce(watchedFields, 500);
 
-    useEffect(() => {
-
-        if (debouncedValue.filter(Boolean).length) {
-            const [displayName, username, email] = debouncedValue;
-            const draftValues = { displayName, username, email };
-
-            setSessionItem<RegisterDraftValues>(AUTH_SESSION_KEYS.registerDraftValues, draftValues);
-        };
-    }, [debouncedValue]);
-
-    useEffect(() => {
-
-        const draftValues = getSessionItem<RegisterDraftValues>(AUTH_SESSION_KEYS.registerDraftValues);
-        if (draftValues) {
-
-            const { displayName, username, email } = draftValues;
-            setValues({ displayName, username, email });
-        };
-    }, [setValues]);
+    useAuthSession(AUTH_SESSION_KEYS.registerDraftValues,
+        {
+            displayName,
+            username,
+            email
+        },
+        setValues
+    );
 
     const { mutate: registerUserMutate, isPending: isRegisterPending } = useRegisterUser();
     const onSubmit = (formValue: RegisterFormValues) => {
