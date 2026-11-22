@@ -3,6 +3,7 @@ import { unblockUser } from "../api/blockApi"
 import { blockKeys } from "../api/blockKeys";
 import type { Author } from "@/features/post";
 import { profileKeys, type ProfileResponse } from "@/features/profile";
+import { restoreQuerySnapshots } from "@/utils/queryCache";
 
 export const useUnblockUser = () => {
 
@@ -47,9 +48,9 @@ export const useUnblockUser = () => {
                 previousUserProfile,
             };
         },
-        onError: (_err, username, context) => {
-            queryClient.setQueryData(fetchBlockedUsersKey, context?.previousBlockedUsers);
-            queryClient.setQueryData(profileKeys.detail(username), context?.previousUserProfile);
+        onError: (_err, _username, context) => {
+            restoreQuerySnapshots(queryClient, context?.previousBlockedUsers);
+            restoreQuerySnapshots(queryClient, context?.previousUserProfile);
         }
     });
 };

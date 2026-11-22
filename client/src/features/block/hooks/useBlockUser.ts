@@ -4,6 +4,7 @@ import { blockKeys } from "../api/blockKeys";
 import type { Author } from "@/features/post";
 import { profileKeys } from "@/features/profile";
 import type { ProfileResponse } from "@/features/profile/types";
+import { restoreQuerySnapshots } from "@/utils/queryCache";
 
 export const useBlockUser = (viewedUserInfo: Author | undefined) => {
 
@@ -52,10 +53,10 @@ export const useBlockUser = (viewedUserInfo: Author | undefined) => {
                 previousUserProfile
             };
         },
-        onError: (_err, username, context) => {
+        onError: (_err, _username, context) => {
             if (viewedUserInfo) {
-                queryClient.setQueryData(fetchBlockedUsersKey, context?.previousBlockedUsers);
-                queryClient.setQueryData(profileKeys.detail(username), context?.previousUserProfile);
+                restoreQuerySnapshots(queryClient, context?.previousBlockedUsers);
+                restoreQuerySnapshots(queryClient, context?.previousUserProfile);
             };
         }
     });
