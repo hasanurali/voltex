@@ -3,7 +3,7 @@ import { deleteComment } from "../api/commentApi";
 import { commentKeys } from "../api/commentKeys";
 import { postKeys, type Post, type PostCacheValue } from "@/features/post";
 import type { Comment, CommentsCacheData, FetchCommentRepliesResponse, FetchCommentResponse } from "../types";
-
+import { removeInfiniteQueryItem } from "@/utils";
 
 interface CommentPages {
     pages: FetchCommentResponse['data'][];
@@ -14,7 +14,6 @@ interface ReplyPages {
     pages: FetchCommentRepliesResponse['data'][];
     pageParams: unknown[];
 };
-
 
 export const useDeleteComment = (postId: string, commentReplyCount: number, parentCommentId?: string) => {
 
@@ -37,20 +36,10 @@ export const useDeleteComment = (postId: string, commentReplyCount: number, pare
 
             if (parentCommentId) {
 
-                queryClient.setQueryData<ReplyPages>(dataKey, (oldData) => {
-
-                    if (!oldData) {
-                        return oldData;
-                    };
-
-                    return {
-                        ...oldData,
-                        pages: oldData.pages.map((page) => ({
-                            ...page,
-                            commentReplies: page.commentReplies.filter((comment) => comment._id !== commentId)
-                        })),
-                    };
-                });
+                queryClient.setQueryData<ReplyPages>(
+                    dataKey,
+                    (oldData) => removeInfiniteQueryItem(oldData, "commentReplies", commentId)
+                );
 
                 queryClient.setQueriesData<CommentsCacheData>({ queryKey: commentKeys.all }, (oldData) => {
 
@@ -71,21 +60,10 @@ export const useDeleteComment = (postId: string, commentReplyCount: number, pare
                     };
                 });
             } else {
-
-                queryClient.setQueryData<CommentPages>(dataKey, (oldData) => {
-
-                    if (!oldData) {
-                        return oldData;
-                    };
-
-                    return {
-                        ...oldData,
-                        pages: oldData.pages.map((page) => ({
-                            ...page,
-                            comments: page.comments.filter((comment) => comment._id !== commentId)
-                        })),
-                    };
-                });
+                queryClient.setQueryData<CommentPages>(
+                    dataKey,
+                    (oldData) => removeInfiniteQueryItem(oldData, "comments", commentId)
+                );
             };
 
             queryClient.setQueriesData<PostCacheValue>({ queryKey: postKeys.all }, (oldData) => {

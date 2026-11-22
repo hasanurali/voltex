@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deletePost } from "../api/postApi";
 import { postKeys } from "../api/postKeys";
 import type { FetchHomeFeedResponse, FetchUserPostResponse } from "../types";
+import { removeInfiniteQueryItem } from "@/utils";
 
 interface InfiniteFeedData {
     pages: FetchHomeFeedResponse['data'][];
@@ -26,35 +27,15 @@ export const useDeletePost = (username: string) => {
             const previousFeed = queryClient.getQueryData(postKeys.homeFeed());
             const previousUserPosts = queryClient.getQueryData(postKeys.userPost(username));
 
-            queryClient.setQueryData(postKeys.homeFeed(), (oldData: InfiniteFeedData | undefined) => {
+            queryClient.setQueryData<InfiniteFeedData>(
+                postKeys.homeFeed(),
+                (oldData) => removeInfiniteQueryItem(oldData, "posts", postId)
+            );
 
-                if (!oldData) {
-                    return oldData;
-                };
-
-                return {
-                    ...oldData,
-                    pages: oldData.pages.map(page => ({
-                        ...page,
-                        posts: page.posts.filter((post) => post._id !== postId)
-                    }))
-                };
-            });
-
-            queryClient.setQueryData(postKeys.userPost(username), (oldData: UserPostData | undefined) => {
-
-                if (!oldData) {
-                    return oldData;
-                };
-
-                return {
-                    ...oldData,
-                    pages: oldData.pages.map(page => ({
-                        ...page,
-                        posts: page.posts.filter((post) => post._id !== postId)
-                    }))
-                };
-            });
+            queryClient.setQueryData<UserPostData>(
+                postKeys.userPost(username),
+                (oldData) => removeInfiniteQueryItem(oldData, "posts", postId)
+            );
 
             return {
                 previousFeed,
