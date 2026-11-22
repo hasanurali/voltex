@@ -4,7 +4,7 @@ import { CheckCheck, ChevronDown, ChevronLeft, ChevronRight, Trash2, X } from "l
 import { ImageWithSkeleton } from "@/components/media";
 import type { Message } from "../types";
 import { timeConverter } from "@/utils";
-import { ConfirmDialog } from "@/components";
+import { ActionMenu, ActionMenuItem, ConfirmDialog } from "@/components";
 import { useDeleteMessage } from "../hooks/useDeleteMessage";
 
 interface MessageCardProps {
@@ -139,23 +139,17 @@ const MessageCard = ({ message, isOwnMessage, setPreviousMessagesLength, deleteM
                                 </span>
 
                                 {/* Delete message menu */}
-                                {
-                                    (isOwnMessage && isDeleteMenuOpen) && (
-                                        <div onClick={(e) => e.stopPropagation()} className="absolute z-20 -top-5 right-0 w-30 h-fit overflow-hidden rounded-md border border-secondary-100 bg-white shadow-2xl flex flex-col">
-                                            <button
-                                                onClick={() => {
-                                                    setIsDeleteMenuOpen(false);
-                                                    setIsDeleteMessageModelOpen(true);
-                                                }}
-                                                type="button"
-                                                className="flex items-center gap-2 px-3 py-2 text-left text-sm text-red-600 transition-colors hover:bg-red-50 hover:text-red-800 focus-visible:bg-red-50 focus-visible:outline-none cursor-pointer"
-                                            >
-                                                <Trash2 size={16} aria-hidden="true" />
-                                                <span>Delete</span>
-                                            </button>
-                                        </div>
-                                    )
-                                }
+                                <ActionMenu isOpen={isOwnMessage && isDeleteMenuOpen} onClose={() => setIsDeleteMenuOpen(false)} className="-top-5 right-0 w-30">
+                                    <ActionMenuItem
+                                        icon={Trash2}
+                                        label="Delete"
+                                        variant="danger"
+                                        onClick={() => {
+                                            setIsDeleteMenuOpen(false);
+                                            setIsDeleteMessageModelOpen(true);
+                                        }}
+                                    />
+                                </ActionMenu>
                             </time>
                         </div>
                     </div>
@@ -240,17 +234,6 @@ const MessageCard = ({ message, isOwnMessage, setPreviousMessagesLength, deleteM
                     )
                 }
             </div>
-
-            {/* Delete menu overlay */}
-            {
-                isDeleteMenuOpen && <div
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        setIsDeleteMenuOpen(false);
-                    }}
-                    aria-hidden="true"
-                    className="absolute z-10 inset-0 bg-transparent"></div>
-            }
 
             {/* Confirm message delete model */}
             <ConfirmDialog

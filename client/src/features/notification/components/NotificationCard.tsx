@@ -5,7 +5,7 @@ import { timeConverter } from "@/utils";
 import type { Notification } from "../types";
 import { NOTIFICATION_CONFIG } from "../constants";
 import { createPortal } from "react-dom";
-import { ConfirmDialog } from "@/components";
+import { ActionMenu, ActionMenuItem, ConfirmDialog } from "@/components";
 import { useState } from "react";
 import { useDeleteNotification } from "../hooks/useDeleteNotification";
 import { useNavigateToProfile } from "@/hooks";
@@ -143,53 +143,34 @@ const NotificationCard = ({ notification, onOpen }: NotificationCardProps) => {
       </button>
 
       {/* Notification menu */}
-      {
-        isNotificationMenuOpen && (
-          <div onClick={(e) => e.stopPropagation()} className="absolute z-20 top-4 right-3 w-36 h-fit overflow-hidden rounded-md border border-secondary-100 bg-white shadow-2xl">
-            <button
-              onClick={() => {
-                setIsNotificationMenuOpen(false);
-                setIsDeleteNotificationModelOpen(true);
-              }}
-              type="button"
-              className="w-full flex items-center gap-2 px-3 py-2 text-left text-sm text-red-600 transition-colors hover:bg-red-50 hover:text-red-800 focus-visible:bg-red-50 focus-visible:outline-none cursor-pointer"
-            >
-              <Trash2 size={16} aria-hidden="true" />
-              <span>Delete</span>
-            </button>
-          </div>
-        )
-      }
+      <ActionMenu isOpen={isNotificationMenuOpen} onClose={() => setIsNotificationMenuOpen(false)} className="top-4 right-3 w-36">
+        <ActionMenuItem
+          icon={Trash2}
+          label="Delete"
+          variant="danger"
+          onClick={() => {
+            setIsNotificationMenuOpen(false);
+            setIsDeleteNotificationModelOpen(true);
+          }}
+        />
+      </ActionMenu>
 
+      {/* Confirm post delete model */}
       {
         createPortal(
-          <>
-
-            {/* Notification menu overlay */}
-            {
-              isNotificationMenuOpen && <div
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsNotificationMenuOpen(false);
-                }}
-                aria-hidden="true"
-                className="absolute z-10 inset-0 bg-transparent"></div>
-            }
-
-            {/* Confirm post delete model */}
-            <ConfirmDialog
-              isOpen={isDeleteNotificationModelOpen}
-              title="Delete this notification?"
-              description="This action can't be undone. Are you sure you want to delete this notification?"
-              confirmLabel="Delete"
-              cancelLabel="Cancel"
-              onConfirm={() => {
-                handleDeleteNotification();
-                setIsDeleteNotificationModelOpen(false);
-              }}
-              onCancel={() => setIsDeleteNotificationModelOpen(false)}
-            />
-          </>,
+          <ConfirmDialog
+            isOpen={isDeleteNotificationModelOpen}
+            title="Delete this notification?"
+            description="This action can't be undone. Are you sure you want to delete this notification?"
+            confirmLabel="Delete"
+            cancelLabel="Cancel"
+            onConfirm={() => {
+              handleDeleteNotification();
+              setIsDeleteNotificationModelOpen(false);
+            }}
+            onCancel={() => setIsDeleteNotificationModelOpen(false)}
+          />
+          ,
           document.body
         )
       }

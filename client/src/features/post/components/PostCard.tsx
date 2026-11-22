@@ -7,7 +7,7 @@ import { numberConverter, timeConverter } from "@/utils";
 import { useAuthStore, usePostStore } from "@/store";
 import { useDeletePost } from "../hooks/useDeletePost";
 import { toast } from "sonner";
-import { ConfirmDialog } from "@/components";
+import { ActionMenu, ActionMenuItem, ConfirmDialog } from "@/components";
 import { useNavigateToProfile, useReactionToggle } from "@/hooks";
 
 interface PostCardProps {
@@ -134,33 +134,25 @@ const PostCard = ({ post }: PostCardProps) => {
                             }
 
                             {/* Post edit menu */}
-                            {
-                                isEditMenuOpen && <div onClick={(e) => e.stopPropagation()} className="absolute z-20 top-5 right-3 w-36 h-fit overflow-hidden rounded-md border border-secondary-100 bg-white shadow-2xl flex flex-col">
-                                    <button
-                                        onClick={() => {
-                                            setUpdatePostId(post._id);
-                                            setIsEditMenuOpen(false);
-                                        }}
-                                        type="button"
-                                        className="flex items-center gap-2 px-3 py-2 text-left text-sm text-secondary-800 transition-colors hover:bg-sky-50 hover:text-sky-700 focus-visible:bg-sky-50 focus-visible:outline-none cursor-pointer"
-                                    >
-                                        <Pencil size={16} aria-hidden="true" />
-                                        <span>Edit</span>
-                                    </button>
-                                    <button
-                                        onClick={() => {
-                                            setIsEditMenuOpen(false);
-                                            setisDeletePostModelOpen(true);
-                                        }}
-                                        type="button"
-                                        className="flex items-center gap-2 border-t border-secondary-100 px-3 py-2 text-left text-sm text-red-600 transition-colors hover:bg-red-50 hover:text-red-800 focus-visible:bg-red-50 focus-visible:outline-none cursor-pointer"
-                                    >
-
-                                        <Trash2 size={16} aria-hidden="true" />
-                                        <span>Delete</span>
-                                    </button>
-                                </div>
-                            }
+                            <ActionMenu isOpen={isEditMenuOpen} onClose={() => setIsEditMenuOpen(false)} className="-top-5 right-0 w-30">
+                                <ActionMenuItem
+                                    icon={Pencil}
+                                    label="Edit"
+                                    onClick={() => {
+                                        setUpdatePostId(post._id);
+                                        setIsEditMenuOpen(false);
+                                    }}
+                                />
+                                <ActionMenuItem
+                                    icon={Trash2}
+                                    label="Delete"
+                                    variant="danger"
+                                    onClick={() => {
+                                        setIsEditMenuOpen(false);
+                                        setisDeletePostModelOpen(true);
+                                    }}
+                                />
+                            </ActionMenu>
                         </div>
 
                         {/* Text content section */}
@@ -238,17 +230,6 @@ const PostCard = ({ post }: PostCardProps) => {
                     </section>
                 </div>
             </div>
-
-            {/* Edit menu overlay */}
-            {
-                isEditMenuOpen && <div
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        setIsEditMenuOpen(false);
-                    }}
-                    aria-hidden="true"
-                    className="absolute z-10 inset-0 bg-transparent"></div>
-            }
 
             {/* Confirm post delete model */}
             <ConfirmDialog

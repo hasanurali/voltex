@@ -7,8 +7,7 @@ import type { Comment } from "../types";
 import { useFetchCommentReplies } from "../hooks/useFetchCommentReplies";
 import Line from "./Line";
 import Curve from "./Curve";
-import { createPortal } from "react-dom";
-import { ConfirmDialog } from "@/components";
+import { ActionMenu, ActionMenuItem, ConfirmDialog } from "@/components";
 import { useDeleteComment } from "../hooks/useDeleteComment";
 import { useNavigateToProfile, useReactionToggle } from "@/hooks";
 import { useAuthStore } from "@/store";
@@ -115,46 +114,25 @@ const CommentCard = ({ comment }: CommentCardProps) => {
                             }
 
                             {/* Comment edit menu */}
-                            {
-                                (isOwnComment && isMenuOpen) && <div onClick={(e) => e.stopPropagation()} className="absolute z-20 top-3 right-3 w-36 h-fit overflow-hidden rounded-md border border-secondary-100 bg-white shadow-2xl flex flex-col">
-                                    <button
-                                        onClick={() => {
-                                            setIsMenuOpen(false);
-                                            setIsEditComment(true);
-                                        }}
-                                        type="button"
-                                        className="flex items-center gap-2 px-3 py-2 text-left text-sm text-secondary-800 transition-colors hover:bg-sky-50 hover:text-sky-700 focus-visible:bg-sky-50 focus-visible:outline-none cursor-pointer"
-                                    >
-                                        <Pencil size={16} aria-hidden="true" />
-                                        <span>Edit</span>
-                                    </button>
-                                    <button
-                                        onClick={() => {
-                                            setIsDeleteCommentModelOpen(true);
-                                            setIsMenuOpen(false);
-                                        }}
-                                        type="button"
-                                        className="flex items-center gap-2 border-t border-secondary-100 px-3 py-2 text-left text-sm text-red-600 transition-colors hover:bg-red-50 hover:text-red-800 focus-visible:bg-red-50 focus-visible:outline-none cursor-pointer"
-                                    >
-                                        <Trash2 size={16} aria-hidden="true" />
-                                        <span>Delete</span>
-                                    </button>
-                                </div>
-                            }
-
-                            {/* Edit menu overlay */}
-                            {
-                                isMenuOpen && createPortal(
-                                    <div
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            setIsMenuOpen(false);
-                                        }}
-                                        aria-hidden="true"
-                                        className="absolute z-10 inset-0 bg-transparent"></div>,
-                                    document.body
-                                )
-                            }
+                            <ActionMenu isOpen={isOwnComment && isMenuOpen} onClose={() => setIsMenuOpen(false)} className="top-3 right-3 w-36">
+                                <ActionMenuItem
+                                    icon={Pencil}
+                                    label="Edit"
+                                    onClick={() => {
+                                        setIsMenuOpen(false);
+                                        setIsEditComment(true);
+                                    }}
+                                />
+                                <ActionMenuItem
+                                    icon={Trash2}
+                                    label="Delete"
+                                    variant="danger"
+                                    onClick={() => {
+                                        setIsDeleteCommentModelOpen(true);
+                                        setIsMenuOpen(false);
+                                    }}
+                                />
+                            </ActionMenu>
                         </div>
 
                         {/* Edit form and content */}
