@@ -1,3 +1,5 @@
+import type { QueryClient, QueryKey } from "@tanstack/react-query";
+
 interface WithId {
     _id: string;
 };
@@ -15,4 +17,8 @@ export const removeInfiniteQueryItem = <TKey extends string, TData extends { pag
             [listKey]: page[listKey].filter((item) => item._id !== itemId)
         }))
     } as TData;
+};
+
+export const restoreQuerySnapshots = (queryClient: QueryClient, snapshots: [QueryKey, unknown][] | undefined) => {
+    snapshots?.forEach(([key, data]) => queryClient.setQueryData(key, data));
 };
