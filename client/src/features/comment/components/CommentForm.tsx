@@ -1,4 +1,3 @@
-import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Smile } from "lucide-react";
@@ -12,8 +11,7 @@ import { fieldApiError } from "@/utils";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useUpdateComment } from "../hooks/useUpdateComment";
-import { useCloseOnOutsideClick, useEmojiPickerPosition } from "@/hooks";
-
+import { useCloseOnOutsideClick, useEmojiPickerPosition, useNavigateToProfile } from "@/hooks";
 
 interface CreateCommentSectionProps {
   postId?: string;
@@ -25,14 +23,13 @@ interface CreateCommentSectionProps {
   onClose?: () => void;
 };
 
-
 const CommentForm = ({ postId, parentComment, commentUpdateData, onClose }: CreateCommentSectionProps) => {
 
   const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState(false);
 
   const auth = useAuthStore((state) => state.auth);
 
-  const navigate = useNavigate();
+  const navigateToProfile = useNavigateToProfile();
 
   const emojiButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -121,7 +118,11 @@ const CommentForm = ({ postId, parentComment, commentUpdateData, onClose }: Crea
           {
             !commentUpdateData && <button
               type="button"
-              onClick={() => navigate(`/profile/${auth?.user.username}`)}
+              onClick={() => {
+                if (auth?.user.username) {
+                  navigateToProfile(auth?.user.username);
+                };
+              }}
               className="text-start cursor-pointer"
             >
               <ImageWithSkeleton
