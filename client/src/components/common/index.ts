@@ -6,3 +6,4 @@ export { default as ConfirmDialog } from "./ConfirmDialog.tsx";
 export { default as EmojiPickerItem } from "./EmojiPickerItem.tsx";
 export { default as ActionMenu } from "./ActionMenu.tsx";
 export { default as ActionMenuItem } from "./ActionMenuItem.tsx";
+export { default as SlidingSidebarShell } from "./SlidingSidebarShell.tsx";
