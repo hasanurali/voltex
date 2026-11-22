@@ -1,9 +1,10 @@
-import { useMutation, useQueryClient, type QueryKey } from "@tanstack/react-query";
+import { useMutation, useQueryClient, } from "@tanstack/react-query";
 import { deleteComment } from "../api/commentApi";
 import { commentKeys } from "../api/commentKeys";
 import { postKeys, type Post, type PostCacheValue } from "@/features/post";
 import type { Comment, CommentsCacheData, FetchCommentRepliesResponse, FetchCommentResponse } from "../types";
 import { removeInfiniteQueryItem } from "@/utils";
+import { restoreQuerySnapshots } from "@/utils/queryCache";
 
 interface CommentPages {
     pages: FetchCommentResponse['data'][];
@@ -93,13 +94,8 @@ export const useDeleteComment = (postId: string, commentReplyCount: number, pare
             };
         },
         onError: (_err, _commentId, context) => {
-
-            const restore = (previousdata?: [QueryKey, unknown][]) => {
-                previousdata?.forEach(([key, data]) => queryClient.setQueryData(key, data));
-            };
-
-            restore(context?.previousComments);
-            restore(context?.previousPosts);
+            restoreQuerySnapshots(queryClient, context?.previousComments);
+            restoreQuerySnapshots(queryClient, context?.previousPosts);
         },
         onSettled: () => {
             queryClient.invalidateQueries({ queryKey: commentKeys.all });

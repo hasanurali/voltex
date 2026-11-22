@@ -3,6 +3,7 @@ import { deleteNotification } from "../api/notificationApi";
 import { notificationKeys } from "../api/notificationKeys";
 import type { Notification, NotificationsInfiniteData } from "../types";
 import { removeInfiniteQueryItem } from "@/utils";
+import { restoreQuerySnapshots } from "@/utils/queryCache";
 
 export const useDeleteNotification = () => {
 
@@ -35,7 +36,7 @@ export const useDeleteNotification = () => {
             return { previous };
         },
         onError: (_err, _notification, context) => {
-            context?.previous.forEach(([key, data]) => queryClient.setQueryData(key, data));
+            restoreQuerySnapshots(queryClient, context?.previous);
         }
     });
 };

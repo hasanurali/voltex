@@ -4,6 +4,7 @@ import type { RemoveReactionPayload } from "../types";
 import { patchReaction } from "../utils/patchReaction";
 import { postKeys } from "@/features/post";
 import { commentKeys } from "@/features/comment/api/commentKeys";
+import { restoreQuerySnapshots } from "@/utils/queryCache";
 
 export const useRemoveReaction = ({ targetType, targetId }: RemoveReactionPayload) => {
 
@@ -29,10 +30,7 @@ export const useRemoveReaction = ({ targetType, targetId }: RemoveReactionPayloa
             };
         },
         onError: (_err, _vars, context) => {
-
-            context?.previousData.forEach(([key, data]) => {
-                queryClient.setQueryData(key, data);
-            });
-        },
+            restoreQuerySnapshots(queryClient, context?.previousData);
+        }
     });
 };

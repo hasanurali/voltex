@@ -4,6 +4,7 @@ import type { CreateReactionPayload } from "../types";
 import { postKeys } from "@/features/post";
 import { commentKeys } from "@/features/comment/api/commentKeys";
 import { patchReaction } from "../utils/patchReaction";
+import { restoreQuerySnapshots } from "@/utils/queryCache";
 
 export const useCreateReaction = ({ targetType, targetId }: CreateReactionPayload) => {
 
@@ -29,10 +30,7 @@ export const useCreateReaction = ({ targetType, targetId }: CreateReactionPayloa
             };
         },
         onError: (_err, _vars, context) => {
-
-            context?.previousData.forEach(([key, data]) => {
-                queryClient.setQueryData(key, data);
-            });
-        },
+            restoreQuerySnapshots(queryClient, context?.previousData);
+        }
     });
 };

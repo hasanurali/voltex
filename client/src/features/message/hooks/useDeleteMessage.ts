@@ -3,6 +3,7 @@ import { deleteMessage } from "../api/messageApi";
 import { messageKeys } from "../api/messageKeys";
 import type { FetchMessagesResponse } from "../types";
 import { removeInfiniteQueryItem } from "@/utils";
+import { restoreQuerySnapshots } from "@/utils/queryCache";
 
 interface MessagePages {
     pages: FetchMessagesResponse['data'][];
@@ -36,7 +37,7 @@ export const useDeleteMessage = (conversationId: string, isTemporary: boolean) =
         },
         onError: (_err, _messageId, context) => {
             if (!isTemporary) {
-                context?.previousConversationMessages?.forEach(([key, data]) => queryClient.setQueryData(key, data));
+                restoreQuerySnapshots(queryClient, context?.previousConversationMessages);
             };
         }
     });
