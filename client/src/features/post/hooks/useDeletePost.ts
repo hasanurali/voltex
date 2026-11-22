@@ -68,7 +68,7 @@ export const useDeletePost = (username: string) => {
             };
 
             if (context?.previousUserPosts) {
-                queryClient.setQueryData(postKeys.homeFeed(), context.previousFeed);
+                queryClient.setQueryData(postKeys.userPost(username), context.previousUserPosts);
             };
         },
         onSettled: () => {
