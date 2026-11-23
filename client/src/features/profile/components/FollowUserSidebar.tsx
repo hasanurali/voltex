@@ -1,7 +1,7 @@
 import { useFetchUserFollowers, useFetchUserFollowings } from '@/features/follow';
 import type { FollowUserItem } from '@/features/follow/types';
 import FollowUserCard from './FollowUserCard';
-import { SentinelLoadingItem, SlidingSidebarShell } from '@/components';
+import { SentinelLoadingItem, SidebarMessage, SlidingSidebarShell } from '@/components';
 import { useInfiniteScrollObserver } from '@/hooks';
 
 interface FollowUserSidebarProps {
@@ -42,15 +42,15 @@ const FollowUserSidebar = ({ username, relationship, count, isClosing = false, o
                 </div>
             }
         >
-            {
-                isLoading && <p className='px-3 py-8 text-center text-sm text-secondary-400'>Loading {relationshipLabel.toLowerCase()}...</p>
-            }
-            {
-                isError && <p className='px-3 py-8 text-center text-sm text-danger'>Unable to load {relationshipLabel.toLowerCase()}.</p>
-            }
-            {
-                (!isLoading && !isError && users.length === 0) && <p className='px-3 py-8 text-center text-sm text-secondary-400'>No {relationshipLabel.toLowerCase()} yet.</p>
-            }
+            <SidebarMessage isVisible={isLoading}>
+                Loading {relationshipLabel.toLowerCase()}...
+            </SidebarMessage>
+            <SidebarMessage isVisible={isError} variant='error'>
+                Unable to load {relationshipLabel.toLowerCase()}
+            </SidebarMessage>
+            <SidebarMessage isVisible={!isLoading && !isError && users.length === 0}>
+                No {relationshipLabel.toLowerCase()} yet
+            </SidebarMessage>
             {
                 (!isLoading && !isError) && users.map(user => (
                     <FollowUserCard key={user._id} user={user} onFollowSection={onFollowSection} />

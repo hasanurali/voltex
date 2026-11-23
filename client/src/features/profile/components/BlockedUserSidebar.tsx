@@ -1,7 +1,7 @@
 import { useFetchBlockedUsers } from '@/features/block/hooks/useFetchBlockedUsers';
 import { useUnblockUser } from '@/features/block/hooks/useUnblockUser';
 import BlockedUserCard from './BlockedUserCard';
-import { SlidingSidebarShell } from '@/components';
+import { SidebarMessage, SlidingSidebarShell } from '@/components';
 
 interface BlockedUserSidebarProps {
     isClosing?: boolean;
@@ -22,15 +22,9 @@ const BlockedUserSidebar = ({ isClosing = false, onClose }: BlockedUserSidebarPr
             isClosing={isClosing}
             onClose={onClose}
         >
-            {
-                isPending && <p className='px-3 py-8 text-center text-sm text-secondary-400'>Loading blocked users...</p>
-            }
-            {
-                isError && <p className='px-3 py-8 text-center text-sm text-danger'>Unable to load blocked users.</p>
-            }
-            {
-                (!isPending && !isError && users.length === 0) && <p className='px-3 py-8 text-center text-sm text-secondary-400'>You haven't blocked anyone.</p>
-            }
+            <SidebarMessage isVisible={isPending}>Loading blocked users...</SidebarMessage>
+            <SidebarMessage isVisible={isError} variant='error'>Unable to load blocked users</SidebarMessage>
+            <SidebarMessage isVisible={!isPending && !isError && users.length === 0}>You haven't blocked anyone</SidebarMessage>
             {
                 (!isPending && !isError) && users.map(user => (
                     <BlockedUserCard
