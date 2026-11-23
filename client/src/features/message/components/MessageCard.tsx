@@ -1,7 +1,6 @@
 import React, { useCallback, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { CheckCheck, ChevronDown, ChevronLeft, ChevronRight, Trash2, X } from "lucide-react";
-import { ImageWithSkeleton } from "@/components/media";
+import { CheckCheck, ChevronDown, Trash2 } from "lucide-react";
+import { ImageWithSkeleton, MediaViewer } from "@/components/media";
 import type { Message } from "../types";
 import { timeConverter } from "@/utils";
 import { ActionMenu, ActionMenuItem, ConfirmDialog } from "@/components";
@@ -27,9 +26,7 @@ const MessageCard = ({ message, isOwnMessage, setPreviousMessagesLength, deleteM
 
     const previewMedia = media[0];
     const additionalMediaCount = media.length - 1;
-
     const messageMedia = media[0]?.mediaType === 'image' ? media : [];
-    const currentViewerMedia = currentMediaIndex !== null ? messageMedia[currentMediaIndex] : null;
 
     const { mutate: deleteMessageMutate } = useDeleteMessage(conversation, !!deleteMessage);
     const handleDeleteMessage = () => {
@@ -156,83 +153,11 @@ const MessageCard = ({ message, isOwnMessage, setPreviousMessagesLength, deleteM
                 </div>
 
                 {/* Full-screen image section */}
-                {
-                    (messageMedia.length >= 1 && currentMediaIndex !== null) && createPortal(<>
-                        {
-                            currentMediaIndex !== null && messageMedia[currentMediaIndex] && (
-                                <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/95 p-4" role="dialog" aria-label="Post media viewer" onClick={() => setCurrentMediaIndex(null)}>
-                                    <button type="button" onClick={() => setCurrentMediaIndex(null)} className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white cursor-pointer">
-                                        <X className="h-5 w-5" />
-                                    </button>
-
-                                    {
-                                        currentViewerMedia?.mediaType === "image" && messageMedia.length > 1 && (
-                                            <button
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    const previousPosition = (currentMediaIndex - 1 + messageMedia.length) % messageMedia.length;
-                                                    setCurrentMediaIndex(previousPosition);
-                                                }}
-                                                type="button"
-                                                aria-label="Previous image"
-                                                className="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:left-6 sm:h-12 sm:w-12"
-                                            >
-                                                <ChevronLeft className="h-6 w-6" />
-                                            </button>
-                                        )
-                                    }
-
-                                    <div className="flex h-[min(72vh,760px)] w-[min(92vw,1100px)] items-center justify-center" onClick={(event) => event.stopPropagation()}>
-                                        {
-                                            currentViewerMedia && <img src={currentViewerMedia.url} alt={`Post image ${currentMediaIndex + 1}`} className="max-h-full max-w-full object-contain" />
-                                        }
-                                    </div>
-
-                                    {
-                                        currentViewerMedia?.mediaType === "image" && messageMedia.length > 1 && (
-                                            <button type="button" onClick={(e) => {
-                                                e.stopPropagation();
-                                                const nextPosition = (currentMediaIndex + 1) % messageMedia.length;
-                                                setCurrentMediaIndex(nextPosition);
-                                            }}
-                                                aria-label="Next image"
-                                                className="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:right-6 sm:h-12 sm:w-12">
-                                                <ChevronRight className="h-6 w-6" />
-                                            </button>
-                                        )
-                                    }
-
-                                    {
-                                        currentViewerMedia?.mediaType === "image" && (
-                                            <>
-                                                {
-                                                    messageMedia.length > 1 && (
-                                                        <div className="mt-4 flex max-w-full items-center gap-2 overflow-x-auto px-2" onClick={(event) => event.stopPropagation()}>
-                                                            {
-                                                                messageMedia.map(({ url }, i) => (
-                                                                    <button
-                                                                        key={`${url}-${i}`}
-                                                                        onClick={() => setCurrentMediaIndex(i)}
-                                                                        className={`relative h-12 w-12 shrink-0 overflow-hidden rounded border-2 bg-neutral-800 sm:h-14 sm:w-14 ${currentMediaIndex === i ? "border-white" : "border-transparent opacity-60 hover:opacity-100"}`}
-                                                                    >
-                                                                        <img src={url} alt="" className="h-full w-full object-cover" />
-                                                                    </button>
-                                                                ))
-                                                            }
-                                                        </div>
-                                                    )
-                                                }
-                                                <p className="mt-2 text-xs text-white/70">{currentMediaIndex + 1} / {messageMedia.length}</p>
-                                            </>
-                                        )
-                                    }
-                                </div>
-                            )
-                        }
-                    </>,
-                        document.body
-                    )
-                }
+                <MediaViewer
+                    media={messageMedia}
+                    currentIndex={currentMediaIndex}
+                    onChangeIndex={setCurrentMediaIndex}
+                />
             </div>
 
             {/* Confirm message delete model */}
