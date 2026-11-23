@@ -6,3 +6,4 @@ export { useNavigateToProfile } from './useNavigateToProfile';
 export { useEmojiPickerPosition } from './useEmojiPickerPosition';
 export { useCloseOnOutsideClick } from './useCloseOnOutsideClick';
 export { useInfinitePaginatedQuery } from './useInfinitePaginatedQuery';
+export { useObjectUrlManager } from './useObjectUrlManager';
