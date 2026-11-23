@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import TopBar from "@/app/TopBar";
 import { useAuthStore, usePresenceStore } from "@/store";
-import { ImageWithSkeleton } from "@/components/media";
+import { PresenceAvatar } from "@/components/media";
 import { useFetchConversationDetails } from "../hooks/useFetchConversationDetails";
 import { SentinelLoadingItem, Spinner } from "@/components";
 import { CreateMessageInput, MessageCard, TemporaryMessageCard, useFetchConversationMessages } from "@/features/message";
@@ -116,11 +116,12 @@ const ConversationDetailsPage = () => {
 
     const messagedUser = conversationDetails?.participants.filter(participant => participant._id !== auth?.user._id)[0];
     const userInfo: UserInfo | null = location.state;
+    const otherUser = messagedUser ?? userInfo;
 
     const handleNavigateToProfile = (e: React.MouseEvent) => {
         e.stopPropagation();
-        
-        const username = messagedUser?.username || userInfo?.username;
+
+        const username = otherUser?.username;
         if (username) {
             navigateToProfile(username);
         };
@@ -130,7 +131,7 @@ const ConversationDetailsPage = () => {
         previousMessagesLength.current = messagesLength;
     };
 
-    const otherUserId = conversationDetails?.participants.find(participant => participant._id !== auth?.user._id)?._id;
+    const otherUserId = messagedUser?._id;
     useSubscribeToUsers(otherUserId ? [otherUserId] : []);
 
     const isOnline = usePresenceStore((state) => otherUserId ? state.userStatuses[otherUserId] : undefined);
@@ -165,8 +166,8 @@ const ConversationDetailsPage = () => {
     });
 
     if (isError && !userInfo) {
-        navigate('/conversations');
         toast.error('Conversation not found or unavailable')
+        navigate('/conversations');
         return;
     };
 
@@ -174,26 +175,18 @@ const ConversationDetailsPage = () => {
         <>
             <TopBar>
                 <span className="flex gap-3">
-                    <button
-                        type="button"
-                        onClick={handleNavigateToProfile}
-                        className="cursor-pointer relative"
-                    >
-                        <ImageWithSkeleton
-                            src={messagedUser?.avatar || userInfo?.avatar}
-                            alt={(messagedUser?.displayName || userInfo?.displayName) as string}
-                            className="h-full w-full rounded-full object-cover"
-                            containerClassName="h-12 w-12 shrink-0 rounded-full bg-secondary-100"
-                        />
-
-                        <div className={`absolute w-3 h-3 ${isOnline ? 'bg-green-400' : 'bg-gray-400'} rounded-full -right-0.5 top-8 border-2 border-white`}></div>
-                    </button>
+                    <PresenceAvatar
+                        isOnline={isOnline}
+                        displayName={otherUser?.displayName ?? ''}
+                        avatar={otherUser?.avatar}
+                        onNavigate={handleNavigateToProfile}
+                    />
                     {
-                        isFetchConversationPending && !userInfo ?
+                        (isFetchConversationPending && !userInfo) ?
                             <UserInfoSkeleton />
                             :
                             <span className="flex flex-col">
-                                <span onClick={handleNavigateToProfile} className="text-[18px] font-medium cursor-pointer">{messagedUser?.displayName || userInfo?.displayName}</span>
+                                <span onClick={handleNavigateToProfile} className="text-[18px] font-medium cursor-pointer">{otherUser?.displayName}</span>
                                 <span className="text-sm text-secondary-500">{isTyping ? 'typing...' : isOnline ? 'online' : 'offline'}</span>
                             </span>
                     }
