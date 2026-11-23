@@ -15,7 +15,7 @@ import { conversationKeys } from '@/features/conversation';
 import { createPortal } from 'react-dom';
 import type { EmojiClickData } from 'emoji-picker-react';
 import { useTypingEmitter } from '@/features/socket';
-import { useCloseOnOutsideClick, useEmojiPickerPosition } from '@/hooks';
+import { useCloseOnOutsideClick, useEmojiPickerPosition, useObjectUrlManager } from '@/hooks';
 import { EmojiPickerItem } from '@/components';
 import { MediaViewer } from '@/components/media';
 
@@ -43,7 +43,6 @@ const CreateMessageInput = ({ createId, createIdType, setMessage, setProgress, c
     const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState(false);
 
     const mediaInputRef = useRef<HTMLInputElement>(null);
-    const messageMediaPreviewUrlsRef = useRef(new Set<string>());
     const mediaContainerRef = useRef<HTMLDivElement>(null);
     const emojiButtonRef = useRef<HTMLButtonElement>(null);
     const messageInputRef = useRef<HTMLTextAreaElement>(null);
@@ -67,14 +66,7 @@ const CreateMessageInput = ({ createId, createIdType, setMessage, setProgress, c
         textArea.style.overflowY = contentHeight > maxHeight ? 'auto' : 'hidden';
     };
 
-    const createPreviewUrl = (file: File) => {
-
-        const previewUrl = URL.createObjectURL(file);
-
-        messageMediaPreviewUrlsRef.current.add(previewUrl);
-
-        return previewUrl;
-    };
+    const { createUrl, revokeUrl } = useObjectUrlManager();
 
     const handleMedia = () => {
 
@@ -102,7 +94,7 @@ const CreateMessageInput = ({ createId, createIdType, setMessage, setProgress, c
                 toast.error(`Videos must be ${MAX_MESSAGE_VIDEO_SIZE / 1024 / 1024} MB or smaller`);
             }
             else {
-                setMessageMediaFiles([{ file: video, previewUrl: createPreviewUrl(video), mediaType }]);
+                setMessageMediaFiles([{ file: video, previewUrl: createUrl(video), mediaType }]);
             };
 
             input.value = '';
@@ -142,30 +134,20 @@ const CreateMessageInput = ({ createId, createIdType, setMessage, setProgress, c
 
             setMessageMediaFiles([
                 ...messageMediaFiles,
-                ...validFiles.map(file => ({ file, previewUrl: createPreviewUrl(file), mediaType } as MessageMediaFile))
+                ...validFiles.map(file => ({ file, previewUrl: createUrl(file), mediaType } as MessageMediaFile))
             ]);
         };
 
         input.value = '';
     };
 
-    const revokePreviewUrl = (previewUrl: string) => {
-
-        if (!messageMediaPreviewUrlsRef.current.has(previewUrl)) {
-            return;
-        };
-
-        URL.revokeObjectURL(previewUrl);
-        messageMediaPreviewUrlsRef.current.delete(previewUrl);
-    };
-
     const removeMedia = (idx: number) => {
         setMessageMediaFiles(currentMessageMedia => {
 
-            const removedMedia = currentMessageMedia[idx];
+            const removeMedia = currentMessageMedia[idx];
 
-            if (removedMedia) {
-                revokePreviewUrl(removedMedia.previewUrl);
+            if (removeMedia) {
+                revokeUrl(removeMedia.previewUrl);
             };
 
             return currentMessageMedia.filter((_, i) => i !== idx);
@@ -173,7 +155,7 @@ const CreateMessageInput = ({ createId, createIdType, setMessage, setProgress, c
     };
 
     const clearAllMedia = () => {
-        messageMediaFiles.forEach(({ previewUrl }) => revokePreviewUrl(previewUrl));
+        messageMediaFiles.forEach(({ previewUrl }) => revokeUrl(previewUrl));
         setMessageMediaFiles([]);
         if (mediaInputRef.current) {
             mediaInputRef.current.value = '';
@@ -341,11 +323,9 @@ const CreateMessageInput = ({ createId, createIdType, setMessage, setProgress, c
     }, [messageMediaFiles.length]);
 
     useEffect(() => {
-        const messageMediaPreviewUrls = messageMediaPreviewUrlsRef.current;
         const mediaInput = mediaInputRef.current;
 
         return () => {
-            [...messageMediaPreviewUrls].forEach(url => URL.revokeObjectURL(url));
             if (mediaInput) {
                 mediaInput.value = '';
             };
