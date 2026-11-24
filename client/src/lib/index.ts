@@ -5,3 +5,4 @@ export type { ApiResponse, ApiPaginationResponse, ApiFieldError, ApiErrorRespons
 export { socket, connectSocket, disconnectSocket } from './socket.ts';
 export { FILE_TYPE, CLOUDINARY_FOLDERS } from './constants.ts';
 export { uploadToCloudinary, transformVideoUrl, transformVideoUrlToPoster } from './cloudinary.ts';
+export { uploadMediaFiles } from './uploadMediaFiles.ts';
