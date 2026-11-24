@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { isAxiosError } from 'axios';
 import { toast } from 'sonner';
 import { Button, ConfirmDialog, SentinelLoadingItem } from '@/components';
-import { Ban, Ellipsis, Link, MessageCircle, Shield, UsersRound } from 'lucide-react';
+import { Ellipsis, MessageCircle } from 'lucide-react';
 import { useAuthStore } from '@/store';
 import { useUserProfile } from '../hooks/useUserProfile';
 import { ROUTES } from '@/app/routes';
@@ -21,6 +21,7 @@ import { useBlockUser } from '@/features/block/hooks/useBlockUser';
 import { useUnblockUser } from '@/features/block/hooks/useUnblockUser';
 import { useUnfollowUser } from '@/features/follow';
 import IconsSkeleton from '../components/IconsSkeleton';
+import ProfileOptionsMenuItems from '../components/ProfileOptionsMenuItems';
 
 const ProfilePage = () => {
 
@@ -215,6 +216,8 @@ const ProfilePage = () => {
         };
     }, [viewedProfile?.isFollowing, viewedProfile?.isBlockedByUser, handleUnFollowUser]);
 
+    const closeMoreOptionsMenu = () => setIsMoreOptionsMenuOpen(false);
+
     return (
         <>
             <TopBar>
@@ -290,42 +293,16 @@ const ProfilePage = () => {
                                         {
                                             isMoreOptionsMenuOpen && (
                                                 <div onClick={(e) => e.stopPropagation()} className={`absolute z-20 -top-1 right-0 hidden sm:flex ${isOwnProfile ? 'w-48' : 'w-56'} h-fit overflow-hidden rounded-md border border-secondary-100 bg-white shadow-2xl flex-col`}>
-                                                    <button
-                                                        onClick={() => {
-                                                            handleCopyProfileLink();
-                                                            setIsMoreOptionsMenuOpen(false)
-                                                        }}
-                                                        type="button"
-                                                        className="flex items-center gap-3 px-3 py-2 text-left text-sm text-secondary-900 transition-colors hover:bg-secondary-50 focus-visible:bg-secondary-50 focus-visible:outline-none cursor-pointer"
-                                                    >
-                                                        <Link size={16} aria-hidden="true" />
-                                                        <span>Copy profile link</span>
-                                                    </button>
-                                                    {
-                                                        !isOwnProfile && <button
-                                                            onClick={() => {
-                                                                setIsMoreOptionsMenuOpen(false);
-                                                                setIsBlockUnblockUserModelOpen(true);
-                                                            }}
-                                                            type="button"
-                                                            className="flex items-center gap-3 px-3 py-2 text-left text-sm text-red-600 transition-colors hover:bg-red-50 hover:text-red-800 focus-visible:bg-red-50 focus-visible:outline-none cursor-pointer"
-                                                        >
-                                                            <Ban size={16} aria-hidden="true" className='pb-0.5' />
-                                                            <span>{`${isBlockedUser ? 'Unblock' : 'Block'} @${viewedProfile?.user.username}`}</span>
-                                                        </button>
-                                                    }
-                                                    {
-                                                        isOwnProfile && (
-                                                            <button
-                                                                onClick={openBlockedUsersSidebar}
-                                                                type="button"
-                                                                className="flex items-center gap-3 px-3 py-2 text-left text-sm text-secondary-900 transition-colors hover:bg-secondary-50 focus-visible:bg-secondary-50 focus-visible:outline-none cursor-pointer"
-                                                            >
-                                                                <UsersRound size={16} aria-hidden="true" />
-                                                                <span>Blocked users</span>
-                                                            </button>
-                                                        )
-                                                    }
+                                                    <ProfileOptionsMenuItems
+                                                        variant="dropdown"
+                                                        isOwnProfile={isOwnProfile}
+                                                        isBlockedUser={isBlockedUser}
+                                                        username={viewedProfile?.user.username}
+                                                        onCopyLink={handleCopyProfileLink}
+                                                        onBlockToggle={() => setIsBlockUnblockUserModelOpen(true)}
+                                                        onOpenBlockedUsers={openBlockedUsersSidebar}
+                                                        onClose={closeMoreOptionsMenu}
+                                                    />
                                                 </div>
                                             )
                                         }
@@ -333,7 +310,7 @@ const ProfilePage = () => {
                                         {/* Bottom more options Popupmenu */}
                                         {
                                             isMoreOptionsMenuOpen && (
-                                                <div onClick={() => setIsMoreOptionsMenuOpen(false)} className="fixed inset-0 z-50 flex items-end bg-black/40 backdrop-blur-sm sm:hidden">
+                                                <div onClick={closeMoreOptionsMenu} className="fixed inset-0 z-50 flex items-end bg-black/40 backdrop-blur-sm sm:hidden">
                                                     <div onClick={(e) => e.stopPropagation()} role="dialog" className="w-full rounded-t-xl bg-white px-3 pb-3 pt-2">
                                                         <div aria-hidden="true" className="mx-auto mb-3 h-1 w-8 rounded-full bg-secondary-300" />
                                                         <h2 className="px-0.5 text-sm font-semibold text-secondary-900">
@@ -344,46 +321,20 @@ const ProfilePage = () => {
                                                         </p>
 
                                                         <div className="mt-2 flex flex-col">
-                                                            <button
-                                                                onClick={() => {
-                                                                    handleCopyProfileLink();
-                                                                    setIsMoreOptionsMenuOpen(false)
-                                                                }}
-                                                                type="button"
-                                                                className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-left text-sm text-secondary-900 transition-colors hover:bg-secondary-50 focus-visible:bg-secondary-50 focus-visible:outline-none"
-                                                            >
-                                                                <Link size={16} aria-hidden="true" />
-                                                                <span>Copy profile link</span>
-                                                            </button>
-                                                            {
-                                                                !isOwnProfile && (
-                                                                    <button
-                                                                        onClick={() => {
-                                                                            setIsMoreOptionsMenuOpen(false);
-                                                                            setIsBlockUnblockUserModelOpen(true);
-                                                                        }}
-                                                                        type="button"
-                                                                        className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-left text-sm text-red-600 transition-colors hover:bg-red-50 focus-visible:bg-red-50 focus-visible:outline-none"
-                                                                    >
-                                                                        <Ban size={16} aria-hidden="true" />
-                                                                        <span>{`${isBlockedUser ? 'Unblock' : 'Block'} @${viewedProfile?.user.username}`}</span>
-                                                                    </button>
-                                                                )
-                                                            }
-                                                            {
-                                                                isOwnProfile && <button
-                                                                    onClick={openBlockedUsersSidebar}
-                                                                    type="button"
-                                                                    className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-left text-sm text-secondary-900 transition-colors hover:bg-secondary-50 focus-visible:bg-secondary-50 focus-visible:outline-none"
-                                                                >
-                                                                    <Shield size={16} aria-hidden="true" />
-                                                                    <span>Blocked users</span>
-                                                                </button>
-                                                            }
+                                                            <ProfileOptionsMenuItems
+                                                                variant="drawer"
+                                                                isOwnProfile={isOwnProfile}
+                                                                isBlockedUser={isBlockedUser}
+                                                                username={viewedProfile?.user.username}
+                                                                onCopyLink={handleCopyProfileLink}
+                                                                onBlockToggle={() => setIsBlockUnblockUserModelOpen(true)}
+                                                                onOpenBlockedUsers={openBlockedUsersSidebar}
+                                                                onClose={closeMoreOptionsMenu}
+                                                            />
                                                         </div>
 
                                                         <button
-                                                            onClick={() => setIsMoreOptionsMenuOpen(false)}
+                                                            onClick={closeMoreOptionsMenu}
                                                             type="button"
                                                             className="mt-2 flex min-h-11 w-full items-center justify-center rounded-xl bg-secondary-200 text-sm font-semibold text-secondary-900 transition-colors hover:bg-secondary-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-950"
                                                         >
