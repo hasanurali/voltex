@@ -1,12 +1,10 @@
 import { useNavigate } from "react-router-dom";
-import { EllipsisVertical, Play, Trash2 } from "lucide-react";
+import { Play } from "lucide-react";
 import { ImageWithSkeleton } from "@/components/media";
 import { timeConverter } from "@/utils";
 import type { Notification } from "../types";
 import { NOTIFICATION_CONFIG } from "../constants";
-import { createPortal } from "react-dom";
-import { ActionMenu, ActionMenuItem, ConfirmDialog } from "@/components";
-import { useState } from "react";
+import { ContentActionMenu } from "@/components";
 import { useDeleteNotification } from "../hooks/useDeleteNotification";
 import { useNavigateToProfile } from "@/hooks";
 
@@ -16,9 +14,6 @@ interface NotificationCardProps {
 };
 
 const NotificationCard = ({ notification, onOpen }: NotificationCardProps) => {
-
-  const [isNotificationMenuOpen, setIsNotificationMenuOpen] = useState(false);
-  const [isDeleteNotificationModelOpen, setIsDeleteNotificationModelOpen] = useState(false);
 
   const navigate = useNavigate();
   const navigateToProfile = useNavigateToProfile();
@@ -128,52 +123,13 @@ const NotificationCard = ({ notification, onOpen }: NotificationCardProps) => {
         )
       }
 
-      {/* Notification option */}
-      <button
-        onClick={(e) => {
-          e.stopPropagation();
-          setIsNotificationMenuOpen(true);
-        }}
-        type="button"
-        aria-label="Notification options"
-        aria-haspopup="true"
-        className="cursor-pointer"
-      >
-        <EllipsisVertical aria-hidden="true" color="gray" size={20} />
-      </button>
-
-      {/* Notification menu */}
-      <ActionMenu isOpen={isNotificationMenuOpen} onClose={() => setIsNotificationMenuOpen(false)} className="top-4 right-3 w-36">
-        <ActionMenuItem
-          icon={Trash2}
-          label="Delete"
-          variant="danger"
-          onClick={() => {
-            setIsNotificationMenuOpen(false);
-            setIsDeleteNotificationModelOpen(true);
-          }}
-        />
-      </ActionMenu>
-
-      {/* Confirm post delete model */}
-      {
-        createPortal(
-          <ConfirmDialog
-            isOpen={isDeleteNotificationModelOpen}
-            title="Delete this notification?"
-            description="This action can't be undone. Are you sure you want to delete this notification?"
-            confirmLabel="Delete"
-            cancelLabel="Cancel"
-            onConfirm={() => {
-              handleDeleteNotification();
-              setIsDeleteNotificationModelOpen(false);
-            }}
-            onCancel={() => setIsDeleteNotificationModelOpen(false)}
-          />
-          ,
-          document.body
-        )
-      }
+      <ContentActionMenu
+        triggerLabel="Notification options"
+        menuClassName="top-4 right-3 w-36"
+        title="Delete this notification?"
+        description="This action can't be undone. Are you sure you want to delete this notification?"
+        onDelete={handleDeleteNotification}
+      />
     </div>
   );
 };
