@@ -6,7 +6,6 @@ import { type EmojiClickData } from 'emoji-picker-react';
 import { CircleAlert, Globe2, Image as ImageIcon, LoaderCircle, Smile, Trash2, UsersRound, Video, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuthStore, usePostStore } from '@/store';
-import { uploadToCloudinary } from '@/lib/cloudinary';
 import { EditorContent, useEditor } from '@tiptap/react';
 import { Extension } from '@tiptap/core';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
@@ -24,14 +23,13 @@ import { usePostDetails } from '../hooks/usePostDetails';
 import { ImageWithSkeleton } from '@/components/media';
 import { useCloseOnOutsideClick, useEmojiPickerPosition } from '@/hooks';
 import { EmojiPickerItem } from '@/components';
-
+import { uploadMediaFiles } from '@/lib';
 
 interface SelectedMedia {
     file?: File;
     previewUrl: string;
     mediaType: 'image' | 'video';
 };
-
 
 const HashtagHighlight = Extension.create({
     name: 'hashtagHighlight',
@@ -283,24 +281,12 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
         setUploadProgressByFile(mediaToUpload.map(() => 0));
 
         try {
-            const medias: MediaPayloadItem[] = await Promise.all(
 
-                mediaToUpload.map(async ({ file, mediaType }, i) => {
-
-                    const upload = await uploadToCloudinary(file, {
-                        resourceType: mediaType,
-                        onProgress: (percent) => {
-                            setUploadProgressByFile(progress => progress.map((value, fileIndex) => fileIndex === i ? percent : value));
-                        }
-                    });
-
-                    setUploadProgressByFile(progress => progress.map((value, fileIndex) => fileIndex === i ? 100 : value));
-
-                    return {
-                        mediaType,
-                        ...upload
-                    };
-                }));
+            const medias: MediaPayloadItem[] = await uploadMediaFiles(mediaToUpload, (i, percent) => {
+                setUploadProgressByFile(progress => {
+                    return progress.map((value, fileIndex) => fileIndex === i ? percent : value);
+                });
+            });
 
             const payload: CreatePostPayload = {
                 ...(content && { content }),

@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form';
 import { createMessageSchema, type CreateMessageFormValues } from '../schemas/messageSchema';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useCreateMessage } from '../hooks/useCreateMessage';
-import { uploadToCloudinary } from '@/lib';
+import { uploadMediaFiles } from '@/lib';
 import type { CreateMessagePayload, PayloadMedia, TemporaryMessage } from '../types';
 import { useQueryClient } from '@tanstack/react-query';
 import { messageKeys } from '../api/messageKeys';
@@ -201,29 +201,11 @@ const CreateMessageInput = ({ createId, createIdType, setMessage, setProgress, c
 
         try {
 
-            const medias: PayloadMedia[] = await Promise.all(
-
-                teporaryMediaFiles.map(async ({ file, mediaType }, i) => {
-
-                    const upload = await uploadToCloudinary(file, {
-                        resourceType: mediaType,
-                        onProgress: (percent) => {
-
-                            setProgress(key, (currentProgress) =>
-                                currentProgress.map((value, fileIndex) => fileIndex === i ? percent : value)
-                            );
-                        }
-                    });
-
-                    setProgress(key, (currentProgress) =>
-                        currentProgress.map((value, fileIndex) => fileIndex === i ? 100 : value)
-                    );
-
-                    return {
-                        mediaType,
-                        ...upload
-                    };
-                }));
+            const medias: PayloadMedia[] = await uploadMediaFiles(teporaryMediaFiles, (i, percent) => {
+                setProgress(key, (currentProgress) => {
+                    return currentProgress.map((value, fileIndex) => fileIndex === i ? percent : value);
+                });
+            });
 
             let createMessagePayload: CreateMessagePayload;
 
