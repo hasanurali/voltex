@@ -1,11 +1,10 @@
-import { CheckCheck } from "lucide-react";
 import TopBar from "@/app/TopBar";
 import NotificationCard from "../components/NotificationCard";
 import { useFetchNotifications } from "../hooks/useFetchNotifications";
-import { Button, SentinelLoadingItem } from "@/components";
+import { SentinelLoadingItem } from "@/components";
 import { useMarkNotificationAsRead } from "../hooks/useMarkNotificationAsRead";
-import { useMarkAllNotificationsAsRead } from "../hooks/useMarkAllNotificationsAsRead";
 import { useInfiniteScrollObserver } from "@/hooks";
+import MarkAllNotificationsButton from "../components/MarkAllNotificationsButton";
 
 const NotificationPage = () => {
 
@@ -16,47 +15,19 @@ const NotificationPage = () => {
   const observerTarget = useInfiniteScrollObserver({ hasNextPage, isFetchingNextPage, fetchNextPage });
 
   const { mutate: markNotificationAsReadMutate } = useMarkNotificationAsRead();
-  const { mutate: markAllNotificationsAsReadMutate } = useMarkAllNotificationsAsRead();
 
   return (
     <>
       <TopBar>
         <span className="flex justify-between items-center">
           Notification
-
-          {
-            unreadCount > 0 && (
-              <Button
-                onClick={() => markAllNotificationsAsReadMutate()}
-                variant="ghost"
-                type="button"
-                className="text-xs text-secondary-600 flex items-center gap-2 p-3 rounded-full! cursor-pointer hover:bg-secondary-100"
-              >
-                <CheckCheck size={14} />
-                Mark all as read
-              </Button>
-            )
-          }
+          <MarkAllNotificationsButton unreadCount={unreadCount} variant="inline" />
         </span>
       </TopBar>
 
       {/* Notifications container */}
       <section className="relative">
-
-        {
-          unreadCount > 0 && (
-            <Button
-              onClick={() => markAllNotificationsAsReadMutate()}
-              size="sm"
-              variant="primary"
-              type="button"
-              className="fixed bottom-20 right-4 z-10 md:hidden shrink-0 rounded-full! px-3 py-2 text-sm font-semibold text-primary-950 hover:bg-primary-100"
-            >
-              <CheckCheck size={16} aria-hidden="true" />
-              <span>Mark all as read</span>
-            </Button>
-          )
-        }
+        <MarkAllNotificationsButton unreadCount={unreadCount} variant="floating" />
 
         {
           !isFetchNotificationPending && !isFetchNotificationError && notifications.length === 0 && (
@@ -65,7 +36,6 @@ const NotificationPage = () => {
             </p>
           )
         }
-
         {
           notifications.map(notification => (
             <NotificationCard
@@ -75,7 +45,6 @@ const NotificationPage = () => {
             />
           ))
         }
-
         {
           !isFetchNotificationPending && (
             <SentinelLoadingItem
