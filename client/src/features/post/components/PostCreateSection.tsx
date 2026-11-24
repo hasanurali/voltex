@@ -21,7 +21,7 @@ import { MAX_IMAGES, MAX_VIDEO_SIZE } from '../constants';
 import { fieldApiError, filterDirtyInputs } from '@/utils';
 import { usePostDetails } from '../hooks/usePostDetails';
 import { ImageWithSkeleton } from '@/components/media';
-import { useCloseOnOutsideClick, useEmojiPickerPosition } from '@/hooks';
+import { useCloseOnOutsideClick, useEmojiPickerPosition, useObjectUrlManager } from '@/hooks';
 import { EmojiPickerItem } from '@/components';
 import { uploadMediaFiles } from '@/lib';
 
@@ -95,7 +95,6 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
     const imageInputRef = useRef<HTMLInputElement>(null);
     const videoInputRef = useRef<HTMLInputElement>(null);
     const emojiButtonRef = useRef<HTMLButtonElement>(null);
-    const previewUrlsRef = useRef(new Set<string>());
 
     const { mutateAsync: createPost, isPending: isCreatePending } = useCreatePost();
     const { mutateAsync: updatePost, isPending: isUpdatePending } = useUpdatePost();
@@ -144,28 +143,7 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
         }
     });
 
-    useEffect(() => {
-        const previewUrls = previewUrlsRef.current;
-
-        return () => {
-            previewUrls.forEach((previewUrl) => URL.revokeObjectURL(previewUrl));
-        };
-    }, []);
-
-    const createPreviewUrl = (file: File) => {
-        const previewUrl = URL.createObjectURL(file);
-        previewUrlsRef.current.add(previewUrl);
-        return previewUrl;
-    };
-
-    const revokePreviewUrl = (previewUrl: string) => {
-        if (!previewUrlsRef.current.has(previewUrl)) {
-            return;
-        };
-
-        URL.revokeObjectURL(previewUrl);
-        previewUrlsRef.current.delete(previewUrl);
-    };
+    const { createUrl, revokeUrl } = useObjectUrlManager();
 
     const addEmoji = (emojiData: EmojiClickData) => {
         editor?.chain().focus().insertContent(emojiData.emoji).run();
@@ -210,7 +188,7 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
                 toast.error('Videos must be 100 MB or smaller');
             }
             else {
-                setSelectedMedia([{ file: video, previewUrl: createPreviewUrl(video), mediaType }]);
+                setSelectedMedia([{ file: video, previewUrl: createUrl(video), mediaType }]);
             };
 
             return;
@@ -232,7 +210,7 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
 
             setSelectedMedia(currentMedia => [
                 ...currentMedia,
-                ...acceptedFiles.map(file => ({ file, previewUrl: createPreviewUrl(file), mediaType })),
+                ...acceptedFiles.map(file => ({ file, previewUrl: createUrl(file), mediaType })),
             ]);
         };
     };
@@ -244,7 +222,7 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
             const removedMedia = currentMedia[index];
 
             if (removedMedia) {
-                revokePreviewUrl(removedMedia.previewUrl);
+                revokeUrl(removedMedia.previewUrl);
             };
 
             return currentMedia.filter((_, mediaIndex) => mediaIndex !== index);
@@ -252,7 +230,7 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
     };
 
     const removeAllMedia = () => {
-        selectedMedia.forEach(({ previewUrl }) => revokePreviewUrl(previewUrl));
+        selectedMedia.forEach(({ previewUrl }) => revokeUrl(previewUrl));
         setSelectedMedia([]);
         setValue('media', [], { shouldDirty: true, shouldValidate: true });
         setCanRemoveAllMedia(false);
@@ -320,7 +298,7 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
                 );
 
                 if (isSameContent && isSameHashtags && !media) {
-                    selectedMedia.forEach(({ previewUrl }) => revokePreviewUrl(previewUrl));
+                    selectedMedia.forEach(({ previewUrl }) => revokeUrl(previewUrl));
                     setSelectedMedia([]);
                     reset({ content: '', media: [], visibility: 'public' });
                     editor?.commands.clearContent();
@@ -333,7 +311,7 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
                 await createPost(payload);
             };
 
-            selectedMedia.forEach(({ previewUrl }) => revokePreviewUrl(previewUrl));
+            selectedMedia.forEach(({ previewUrl }) => revokeUrl(previewUrl));
             setSelectedMedia([]);
             reset({ content: '', media: [], visibility: 'public' });
             editor?.commands.clearContent();
