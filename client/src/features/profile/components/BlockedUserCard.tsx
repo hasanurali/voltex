@@ -1,5 +1,6 @@
 import type { Author } from '@/features/post';
 import { useNavigateToProfile } from '@/hooks';
+import SidebarUserIdentity from './SidebarUserIdentity';
 
 interface BlockedUserCardProps {
     user: Author;
@@ -21,20 +22,7 @@ const BlockedUserCard = ({ user, onClose, onUnblock }: BlockedUserCardProps) => 
                 }}
                 className='group flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left'
             >
-                <img
-                    src={user.avatar}
-                    alt={user.displayName}
-                    className='h-11 w-11 shrink-0 rounded-full object-cover'
-                />
-
-                <span className='min-w-0 flex-1'>
-                    <span className='block truncate text-sm font-bold text-neutral-950'>
-                        {user.displayName}
-                    </span>
-                    <span className='block truncate text-xs font-medium text-secondary-400'>
-                        @{user.username}
-                    </span>
-                </span>
+                <SidebarUserIdentity user={user} />
             </button>
 
             <button
