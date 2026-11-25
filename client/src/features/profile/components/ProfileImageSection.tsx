@@ -1,5 +1,4 @@
 import React, { useRef, useState } from 'react';
-import { Check, Pencil, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import CoverImageProgressBar from './CoverImageProgressBar';
 import AvatarProgressBar from './AvatarProgressBar';
@@ -10,19 +9,16 @@ import { useUpdateCoverImage } from '../hooks/useUpdateCoverImage';
 import { MAX_AVATAR_IMAGE_SIZE, MAX_COVER_IMAGE_SIZE } from '../constants';
 import { validateImageFile } from '@/utils';
 import { CLOUDINARY_FOLDERS } from '@/lib';
-import ProfileIconButton from './ProfileIconButton';
 import { useDeleteAvatar } from '../hooks/useDeleteAvatar';
 import { useDeleteCoverImage } from '../hooks/useDeleteCoverImage';
-import Spinner from '@/components/common/Spinner';
 import { ImageWithSkeleton } from '@/components/media';
-
+import ProfileImageActions from './ProfileImageActions';
 
 interface CoverImageProps {
     isOwnProfile: boolean;
     viewedProfile: AuthUser | undefined;
     isLoading: boolean;
 };
-
 
 const ProfileImageSection = ({ isOwnProfile, viewedProfile, isLoading }: CoverImageProps) => {
 
@@ -194,50 +190,23 @@ const ProfileImageSection = ({ isOwnProfile, viewedProfile, isLoading }: CoverIm
             {/* Invisible input for cover image file select */}
             <input onChange={handleImageFileSelectChange} ref={coverImageInputRef} type='file' id='CoverImagefileInput' name='coverImage' className='hidden' />
 
-            {/* Cover image edit/delete and check/cancel button */}
-            {isOwnProfile && uploadingImage === null && !isLoading && (
-                <div className='absolute right-3 top-3 flex gap-2'>
-
-                    {
-                        coverImageFile ? (
-                            <>
-                                <ProfileIconButton
-                                    aria-label='Save cover image'
-                                    onClick={() => handleSaveImageFile('cover')}
-                                >
-                                    <Check size={16} />
-                                </ProfileIconButton>
-
-                                <ProfileIconButton
-                                    aria-label='Cancel cover image change'
-                                    onClick={() => handleImageCancel('cover')}
-                                >
-                                    <X size={16} />
-                                </ProfileIconButton>
-                            </>
-                        ) : (
-                            <>
-                                <ProfileIconButton
-                                    aria-label='Edit cover image'
-                                    disabled={isImageDeleting}
-                                    onClick={() => coverImageInputRef.current && coverImageInputRef.current.click()}
-                                >
-                                    <Pencil size={15} />
-                                </ProfileIconButton>
-
-                                <ProfileIconButton
-                                    aria-label='Delete cover image'
-                                    disabled={isImageDeleting}
-                                    onClick={() => handleDeleteImageFile('cover')}
-                                >
-                                    {isDeleteCoverImagePending ? <Spinner size='sm' /> : <Trash2 size={15} />}
-                                </ProfileIconButton>
-                            </>
-                        )
-                    }
-
-                </div>
-            )}
+            {
+                (isOwnProfile && uploadingImage === null && !isLoading) && (
+                    <div className='absolute right-3 top-3 flex gap-2'>
+                        <ProfileImageActions
+                            label='cover image'
+                            hasSelectedFile={!!coverImageFile}
+                            isDeleting={isDeleteCoverImagePending}
+                            isActionsDisabled={isImageDeleting}
+                            onSave={() => handleSaveImageFile('cover')}
+                            onCancel={() => handleImageCancel('cover')}
+                            onEdit={() => coverImageInputRef.current?.click()}
+                            onDelete={() => handleDeleteImageFile('cover')}
+                            iconSize={16}
+                        />
+                    </div>
+                )
+            }
 
             {/* Avatar container */}
             <div className='absolute bottom-0 left-3 z-10 w-[clamp(5rem,18cqw,7rem)] h-[clamp(5rem,18cqw,7rem)] translate-y-1/2 sm:left-4 bg-white rounded-full'>
@@ -257,51 +226,22 @@ const ProfileImageSection = ({ isOwnProfile, viewedProfile, isLoading }: CoverIm
                 {/* Invisible input for avatar image file select */}
                 <input onChange={handleImageFileSelectChange} ref={avatarImageInputRef} type='file' id='avatarFileInput' name='avatarImage' className='hidden' />
 
-                {/* Avatar edit/delete and check/cancel button */}
-                {isOwnProfile && uploadProgress === null && !isLoading && (
-                    <div className='absolute bottom-1 -right-13 min-[560px]:-right-12 flex flex-row gap-2'>
-
-                        {
-                            avatarImageFile ? (
-                                <>
-                                    <ProfileIconButton
-                                        aria-label='Save avatar image'
-                                        onClick={() => handleSaveImageFile('avatar')}
-                                    >
-                                        <Check size={15} />
-                                    </ProfileIconButton>
-
-                                    <ProfileIconButton
-                                        aria-label='Cancel avatar image change'
-                                        onClick={() => handleImageCancel('avatar')}
-                                    >
-                                        <X size={15} />
-                                    </ProfileIconButton>
-                                </>
-                            ) : (
-                                <>
-                                    <ProfileIconButton
-                                        aria-label='Edit profile avatar'
-                                        disabled={isImageDeleting}
-                                        onClick={() => avatarImageInputRef.current && avatarImageInputRef.current.click()}
-                                    >
-                                        <Pencil size={15} />
-                                    </ProfileIconButton>
-
-                                    <ProfileIconButton
-                                        aria-label='Delete profile avatar'
-                                        disabled={isImageDeleting}
-                                        onClick={() => handleDeleteImageFile('avatar')}
-                                    >
-                                        {isDeleteAvatarPending ? <Spinner size='sm' /> : <Trash2 size={15} />}
-                                    </ProfileIconButton>
-                                </>
-                            )
-                        }
-
-                    </div>
-                )}
-
+                {
+                    (isOwnProfile && uploadProgress === null && !isLoading) && (
+                        <div className='absolute bottom-1 -right-13 min-[560px]:-right-12 flex flex-row gap-2'>
+                            <ProfileImageActions
+                                label='avatar image'
+                                hasSelectedFile={!!avatarImageFile}
+                                isDeleting={isDeleteAvatarPending}
+                                isActionsDisabled={isImageDeleting}
+                                onSave={() => handleSaveImageFile('avatar')}
+                                onCancel={() => handleImageCancel('avatar')}
+                                onEdit={() => avatarImageInputRef.current?.click()}
+                                onDelete={() => handleDeleteImageFile('avatar')}
+                            />
+                        </div>
+                    )
+                }
             </div>
         </section>
     )
