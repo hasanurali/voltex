@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import TopBar from "@/app/TopBar";
 import { useAuthStore, usePresenceStore } from "@/store";
@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import UserInfoSkeleton from "../components/UserInfoSkeleton";
 import { useConversationRoom, useMessagesRead, useSubscribeToUsers, useTypingIndicator } from "@/features/socket";
 import { useInfiniteScrollObserver, useNavigateToProfile } from "@/hooks";
+import { useConversationMessageScroll } from "../hooks/useConversationMessageScroll";
 
 interface UserInfo {
     displayName: string;
@@ -26,13 +27,6 @@ const ConversationDetailsPage = () => {
     const { id } = useParams<{ id: string }>();
 
     const [temporaryMessages, setTemporaryMessages] = useState(new Map<string, TemporaryMessage>());
-
-    const containerRef = useRef<HTMLDivElement>(null);
-    const messageListLastItemRef = useRef<HTMLDivElement>(null);
-    const firstMessageRef = useRef<HTMLDivElement>(null);
-    const previousCursorLength = useRef(0);
-    const previousMessagesLength = useRef(0);
-    const isCompleteInitialRender = useRef(false);
 
     const auth = useAuthStore((state) => state.auth);
 
@@ -50,57 +44,12 @@ const ConversationDetailsPage = () => {
 
     const { data, hasNextPage, fetchNextPage, isFetchingNextPage, isPending: isFetchMessagePending, isError: isFetchMessageError } = useFetchConversationMessages(conversationDetails?._id ?? '');
     const messages = useMemo(() => data?.data ?? [], [data?.data]);
-    const messagesLength = messages.length + temporaryMessages.size;
 
     const observerTarget = useInfiniteScrollObserver({ hasNextPage, isFetchingNextPage, fetchNextPage });
 
     const { mutate: markAllConversationMessagesAsReadMutate } = useMarkAllConversationMessagesAsRead();
 
-    useEffect(() => {
-
-        if (messagesLength === previousMessagesLength.current - 1) {
-            return;
-        };
-
-        const container = containerRef.current;
-        const firstMessage = firstMessageRef.current;
-        const lastItem = messageListLastItemRef.current;
-        const currentCursorLength = data?.cursorLength ?? 0;
-
-        if (previousCursorLength.current > 0 && currentCursorLength !== previousCursorLength.current && container && firstMessage && isCompleteInitialRender.current) {
-
-            previousCursorLength.current = currentCursorLength;
-
-            const containerRect = container.getBoundingClientRect();
-            const firstMessageRect = firstMessage.getBoundingClientRect();
-            const targetScrollTop = (firstMessageRect.top - containerRect.top) + container.scrollTop;
-
-            container.scrollTo({
-                top: targetScrollTop,
-                behavior: 'auto'
-            });
-
-            return;
-        };
-
-        if (lastItem && isCompleteInitialRender.current) {
-            lastItem.scrollIntoView({
-                behavior: 'smooth'
-            });
-
-            return;
-        };
-
-        if (container && messages.length > 0) {
-            isCompleteInitialRender.current = true;
-            previousCursorLength.current = currentCursorLength;
-
-            container.scrollTo({
-                top: container.scrollHeight,
-                behavior: 'auto'
-            });
-        };
-    }, [messages, temporaryMessages, data?.cursorLength, messagesLength]);
+    const { containerRef, firstMessageRef, messageListLastItemRef, setPreviousMessagesLength } = useConversationMessageScroll({ messages, temporaryMessages, cursorLength: data?.cursorLength });
 
     useEffect(() => {
         return () => {
@@ -125,10 +74,6 @@ const ConversationDetailsPage = () => {
         if (username) {
             navigateToProfile(username);
         };
-    };
-
-    const setPreviousMessagesLength = () => {
-        previousMessagesLength.current = messagesLength;
     };
 
     const otherUserId = messagedUser?._id;
