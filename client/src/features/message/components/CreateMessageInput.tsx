@@ -1,8 +1,7 @@
-import { Image, PlusCircle, SendHorizontal, Smile, Video, X } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { PlusCircle, SendHorizontal, Smile } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { MAX_MESSAGE_IMAGE_SIZE, MAX_MESSAGE_IMAGES_LENGTH, MAX_MESSAGE_VIDEO_SIZE } from '../constants';
-import { fieldApiError, validateImageFile } from '@/utils';
+import { fieldApiError } from '@/utils';
 import { useForm } from 'react-hook-form';
 import { createMessageSchema, type CreateMessageFormValues } from '../schemas/messageSchema';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -15,9 +14,10 @@ import { conversationKeys } from '@/features/conversation';
 import { createPortal } from 'react-dom';
 import type { EmojiClickData } from 'emoji-picker-react';
 import { useTypingEmitter } from '@/features/socket';
-import { useCloseOnOutsideClick, useEmojiPickerPosition, useObjectUrlManager } from '@/hooks';
+import { useCloseOnOutsideClick, useEmojiPickerPosition } from '@/hooks';
 import { EmojiPickerItem } from '@/components';
-import { MediaViewer } from '@/components/media';
+import { useMessageMedia } from '../hooks/useMessageMedia';
+import MessageMediaPreview from './MessageMediaPreview';
 
 type CreateMessageInputProps = {
     createId: string;
@@ -27,23 +27,12 @@ type CreateMessageInputProps = {
     className?: string;
 };
 
-interface MessageMediaFile {
-    file: File;
-    previewUrl: string;
-    mediaType: 'image' | 'video';
-};
-
 const maxHeight = 160;
 
 const CreateMessageInput = ({ createId, createIdType, setMessage, setProgress, className = '' }: CreateMessageInputProps) => {
 
-    const [messageMediaFiles, setMessageMediaFiles] = useState<MessageMediaFile[]>([]);
-    const [currentMediaIndex, setCurrentMediaIndex] = useState<number | null>(null);
-    const [mediaContainerWidth, setMediaContainerWidth] = useState(0);
     const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState(false);
 
-    const mediaInputRef = useRef<HTMLInputElement>(null);
-    const mediaContainerRef = useRef<HTMLDivElement>(null);
     const emojiButtonRef = useRef<HTMLButtonElement>(null);
     const messageInputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -66,101 +55,7 @@ const CreateMessageInput = ({ createId, createIdType, setMessage, setProgress, c
         textArea.style.overflowY = contentHeight > maxHeight ? 'auto' : 'hidden';
     };
 
-    const { createUrl, revokeUrl } = useObjectUrlManager();
-
-    const handleMedia = () => {
-
-        const input = mediaInputRef.current;
-        if (!input || !input.files) {
-            return;
-        };
-
-        const files = Array.from(input?.files ?? []);
-
-        if (!files.length) {
-            return;
-        };
-
-        const mediaType = files.every(file => file.type.includes('image')) ? 'image' : 'video';
-
-        if (mediaType === 'video') {
-
-            const video = files[0];
-
-            if (messageMediaFiles.length) {
-                toast.error('A video cannot be combined with images. Remove the current media first');
-            }
-            else if (video.size > MAX_MESSAGE_VIDEO_SIZE) {
-                toast.error(`Videos must be ${MAX_MESSAGE_VIDEO_SIZE / 1024 / 1024} MB or smaller`);
-            }
-            else {
-                setMessageMediaFiles([{ file: video, previewUrl: createUrl(video), mediaType }]);
-            };
-
-            input.value = '';
-
-            return;
-        };
-
-        if (messageMediaFiles.some(media => media.mediaType === 'video')) {
-            toast.error('Remove the selected video before adding images');
-            input.value = '';
-            return;
-        };
-
-        const availableSlots = MAX_MESSAGE_IMAGES_LENGTH - messageMediaFiles.length;
-        const acceptedFiles = files.slice(0, availableSlots);
-
-        if (files.length > availableSlots) {
-            toast.error(`You can add up to ${MAX_MESSAGE_IMAGES_LENGTH} images to a message`);
-        };
-
-        let hasShownError = false;
-        const validFiles = acceptedFiles.filter(file => {
-            const errorMsg = validateImageFile(file, MAX_MESSAGE_IMAGE_SIZE)
-            if (errorMsg) {
-                if (!hasShownError) {
-                    toast.error(errorMsg);
-                    hasShownError = true;
-                };
-
-                return false;
-            };
-
-            return true;
-        });
-
-        if (validFiles.length) {
-
-            setMessageMediaFiles([
-                ...messageMediaFiles,
-                ...validFiles.map(file => ({ file, previewUrl: createUrl(file), mediaType } as MessageMediaFile))
-            ]);
-        };
-
-        input.value = '';
-    };
-
-    const removeMedia = (idx: number) => {
-        setMessageMediaFiles(currentMessageMedia => {
-
-            const removeMedia = currentMessageMedia[idx];
-
-            if (removeMedia) {
-                revokeUrl(removeMedia.previewUrl);
-            };
-
-            return currentMessageMedia.filter((_, i) => i !== idx);
-        });
-    };
-
-    const clearAllMedia = () => {
-        messageMediaFiles.forEach(({ previewUrl }) => revokeUrl(previewUrl));
-        setMessageMediaFiles([]);
-        if (mediaInputRef.current) {
-            mediaInputRef.current.value = '';
-        };
-    };
+    const { messageMediaFiles, mediaInputRef, handleMedia, removeMedia, clearAllMedia, resetMediaFiles } = useMessageMedia();
 
     const addEmoji = (emojiData: EmojiClickData) => {
         setValue('content', getValues('content') + emojiData.emoji);
@@ -197,7 +92,7 @@ const CreateMessageInput = ({ createId, createIdType, setMessage, setProgress, c
         const teporaryMediaFiles = [...messageMediaFiles];
         reset();
         resizeMessageInput();
-        setMessageMediaFiles([]);
+        resetMediaFiles();
 
         try {
 
@@ -280,127 +175,19 @@ const CreateMessageInput = ({ createId, createIdType, setMessage, setProgress, c
         };
     }, [errors.content, errors.media]);
 
-    useEffect(() => {
-
-        const mediaContainer = mediaContainerRef.current;
-        if (!mediaContainer) {
-            return;
-        };
-
-        const observer = new ResizeObserver(([entry]) => {
-            if (entry) {
-                requestAnimationFrame(() => {
-                    setMediaContainerWidth(entry.contentRect.width);
-                });
-            };
-        });
-
-        observer.observe(mediaContainer);
-
-        return () => {
-            if (mediaContainer) {
-                observer.unobserve(mediaContainer);
-            };
-        };
-    }, [messageMediaFiles.length]);
-
-    useEffect(() => {
-        const mediaInput = mediaInputRef.current;
-
-        return () => {
-            if (mediaInput) {
-                mediaInput.value = '';
-            };
-        };
-    }, []);
-
     const closeEmojiPicker = useCallback(() => setIsEmojiPickerOpen(false), []);
     useCloseOnOutsideClick(isEmojiPickerOpen, closeEmojiPicker);
 
     const emojiPickerPosition = useEmojiPickerPosition(isEmojiPickerOpen, emojiButtonRef);
 
-    const messageMedia = messageMediaFiles[0]?.mediaType === 'image' ? messageMediaFiles : [];
-    const viewerMedia = useMemo(() => {
-        return messageMedia.map(({ previewUrl, mediaType }) => ({ url: previewUrl, mediaType }));
-    }, [messageMedia]);
-
-    const visibleImageCount = mediaContainerWidth === 0 || mediaContainerWidth > 540 ?
-        MAX_MESSAGE_IMAGES_LENGTH
-        :
-        mediaContainerWidth > 430 ?
-            MAX_MESSAGE_IMAGES_LENGTH - 1
-            :
-            mediaContainerWidth > 320 ?
-                MAX_MESSAGE_IMAGES_LENGTH - 2
-                :
-                MAX_MESSAGE_IMAGES_LENGTH - 3;
-    const hiddenImageCount = Math.max(0, messageMediaFiles.length - visibleImageCount);
-    const visibleMediaFiles = messageMediaFiles[0]?.mediaType === 'image' ?
-        messageMediaFiles.slice(0, visibleImageCount)
-        :
-        messageMediaFiles;
-
     return (
         <div className={`mx-auto w-full min-w-0 max-w-3xl rounded-2xl border border-neutral-200 bg-white p-2 shadow-sm transition duration-200 focus-within:border-secondary-400 focus-within:ring-2 focus-within:ring-secondary-100/70 ${className}`}>
 
-            {/* Media display container */}
-            {
-                messageMediaFiles.length > 0 && (
-                    <div className='w-full h-35 pt-1 flex flex-col gap-2'>
-                        <p className='flex justify-between text-sm font-medium text-secondary-400'>
-                            <span className='flex items-center gap-1'>
-                                {
-                                    messageMediaFiles[0].mediaType === 'video' ?
-                                        <Video size={20} className='pr-1' />
-                                        :
-                                        <Image size={20} className='pr-1' />
-                                }
-                                {`${messageMediaFiles.length} ${messageMediaFiles[0].mediaType} attached`}
-                            </span>
-                            <button
-                                onClick={clearAllMedia}
-                                type='button'
-                                className='flex items-center gap-1 cursor-pointer'
-                            >
-                                <X size={20} />
-                                Remove
-                            </button>
-                        </p>
-
-                        <div ref={mediaContainerRef} className='flex w-full min-w-0 gap-3 overflow-hidden'>
-                            {
-                                visibleMediaFiles.map(({ previewUrl, mediaType }, i) => (
-                                    <div onClick={() => setCurrentMediaIndex(i)} key={`${previewUrl}-${i}`} className='relative overflow-hidden cursor-zoom-in'>
-                                        {
-                                            mediaType === 'image' ?
-                                                <img src={previewUrl} className='w-25 h-25 object-cover rounded-sm' />
-                                                :
-                                                <video src={previewUrl} controls className='w-50 h-25 object-cover rounded-sm' />
-                                        }
-                                        {
-                                            mediaType === 'image' && hiddenImageCount > 0 && i === visibleImageCount - 1 && (
-                                                <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center bg-black/55 text-sm font-semibold text-white">
-                                                    +{hiddenImageCount}
-                                                </div>
-                                            )
-                                        }
-                                        <button
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                removeMedia(i);
-                                            }}
-                                            type="button"
-                                            className="absolute right-1 top-1 z-20 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-white/95 text-gray-800 shadow-md ring-1 ring-black/10 transition hover:bg-red-600 hover:text-white"
-                                        >
-                                            <X className="h-4 w-4" />
-                                        </button>
-                                    </div>
-                                ))
-                            }
-                        </div>
-                    </div>
-                )
-            }
+            <MessageMediaPreview
+                mediaFiles={messageMediaFiles}
+                onRemove={removeMedia}
+                onClear={clearAllMedia}
+            />
 
             {/* Message input form */}
             <form onSubmit={handleSubmit(onSubmit)} className={`flex w-full min-w-0 items-end gap-1.5 ${messageMediaFiles.length ? 'border-t' : ''} border-neutral-200 sm:gap-2.5 sm:p-2.5`}>
@@ -475,13 +262,6 @@ const CreateMessageInput = ({ createId, createIdType, setMessage, setProgress, c
                     <SendHorizontal size={17} strokeWidth={2} />
                 </button>
             </form>
-
-            {/* Full-screen image section */}
-            <MediaViewer
-                media={viewerMedia}
-                currentIndex={currentMediaIndex}
-                onChangeIndex={setCurrentMediaIndex}
-            />
         </div>
     );
 };
