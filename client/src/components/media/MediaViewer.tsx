@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
@@ -14,7 +15,33 @@ interface MediaViewerProps {
 
 const MediaViewer = ({ media, currentIndex, onChangeIndex }: MediaViewerProps) => {
 
-    if (currentIndex === null || !media[currentIndex]) {
+    const isImages = media[0]?.mediaType === 'image';
+
+    useEffect(() => {
+        if (currentIndex === null || !isImages || media.length === 0) {
+            return;
+        };
+
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                onChangeIndex(null);
+            }
+            else if (event.key === "ArrowLeft") {
+                onChangeIndex((currentIndex - 1 + media.length) % media.length);
+            }
+            else if (event.key === "ArrowRight") {
+                onChangeIndex((currentIndex + 1) % media.length);
+            };
+        };
+
+        window.addEventListener("keydown", handleKeyDown);
+
+        return () => {
+            window.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [currentIndex, isImages, media, onChangeIndex]);
+
+    if (currentIndex === null || !isImages || !media[currentIndex]) {
         return null;
     };
 
@@ -32,9 +59,11 @@ const MediaViewer = ({ media, currentIndex, onChangeIndex }: MediaViewerProps) =
         onChangeIndex((currentIndex + 1) % media.length);
     };
 
+    const close = () => onChangeIndex(null);
+
     return createPortal(
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/95 p-4" role="dialog" aria-label="Post media viewer" onClick={close}>
-            <button type="button" onClick={() => onChangeIndex(null)} className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white cursor-pointer">
+            <button type="button" onClick={close} className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white cursor-pointer">
                 <X className="h-5 w-5" />
             </button>
             {
