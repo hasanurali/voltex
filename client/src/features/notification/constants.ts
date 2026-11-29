@@ -1,5 +1,5 @@
 import { Heart, MessageCircle, UserPlus, type LucideIcon } from "lucide-react";
-import type { TypeEnum } from "./type";
+import type { TypeEnum } from "./types";
 
 export const NOTIFICATION_CONFIG: Record<TypeEnum, { text: string; icon: LucideIcon; badgeClassName: string }> = {
     "post-like": { text: "liked your post", icon: Heart, badgeClassName: "bg-rose-500" },

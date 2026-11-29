@@ -1,7 +1,7 @@
 import type { Author } from "../post"
 import type { ApiResponse } from "@/lib";
 import type { ApiPaginationResponse } from "@/lib/types/api";
-import type { Pagination } from "../comment/type";
+import type { Pagination } from "../comment/types";
 import type { InfiniteData } from "@tanstack/react-query";
 
 export type TypeEnum =

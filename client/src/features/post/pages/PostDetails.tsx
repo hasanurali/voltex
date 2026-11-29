@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Expand, Globe2, Heart, LockKeyhole, MessageCircle, X } from "lucide-react";
+import { useState } from "react";
+import { useParams } from "react-router-dom";
+import { Expand, Globe2, Heart, LockKeyhole, MessageCircle } from "lucide-react";
 import TopBar from "@/app/TopBar";
 import { numberConverter, timeConverter } from "@/utils";
 import VideoPlayer from "../components/VideoPlayer";
@@ -8,53 +8,25 @@ import { usePostDetails } from "../hooks/usePostDetails";
 import { Button } from "@/components";
 import PostDetailsSkeleton from "../components/PostDetailsSkeleton";
 import { CommentSection } from "@/features/comment";
-import { useReactionToggle } from "@/hooks";
+import { useNavigateToProfile, useReactionToggle } from "@/hooks";
+import { MediaViewer } from "@/components/media";
 
 const PostDetails = () => {
 
     const [activeViewerIndex, setActiveViewerIndex] = useState<number | null>(null);
 
-    const navigate = useNavigate();
+    const navigateToProfile = useNavigateToProfile();
 
     const { postId } = useParams<{ postId: string }>();
 
     const { data: post, isPending: isPostDetailsPending, isError, refetch } = usePostDetails(postId ?? "");
     const viewerMedia = post?.media ?? [];
 
-    const viewerImages = viewerMedia
-        .map((item, index) => ({ item, index }))
-        .filter(({ item }) => item.mediaType === "image");
-    const activeViewerMedia = activeViewerIndex === null ? undefined : viewerMedia[activeViewerIndex];
-    const activeImagePosition = viewerImages.findIndex(({ index }) => index === activeViewerIndex);
-
-    useEffect(() => {
-        if (activeViewerIndex === null) {
-            return;
-        };
-
-        const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape") {
-                setActiveViewerIndex(null);
-            }
-            else if (activeViewerMedia?.mediaType === "image" && event.key === "ArrowLeft") {
-                const previousPosition = (activeImagePosition - 1 + viewerImages.length) % viewerImages.length;
-                setActiveViewerIndex(viewerImages[previousPosition]?.index ?? null);
-            }
-            else if (activeViewerMedia?.mediaType === "image" && event.key === "ArrowRight") {
-                const nextPosition = (activeImagePosition + 1) % viewerImages.length;
-                setActiveViewerIndex(viewerImages[nextPosition]?.index ?? null);
-            };
-        };
-
-        window.addEventListener("keydown", handleKeyDown);
-
-        return () => {
-            window.removeEventListener("keydown", handleKeyDown);
-        };
-    }, [activeImagePosition, activeViewerIndex, activeViewerMedia?.mediaType, viewerImages]);
-
     const handleProfileNavigation = () => {
-        navigate(`/profile/${post?.author.username}`);
+        const username = post?.author.username;
+        if (username) {
+            navigateToProfile(username);
+        };
     };
 
     const { createReactionMutate, removeReactionMutate } = useReactionToggle({ targetType: 'post', targetId: post?._id as string });
@@ -153,7 +125,7 @@ const PostDetails = () => {
                                             )
                                         }
                                     </div>
-                                </section >
+                                </section>
 
                                 {/* Media rendering section */}
                                 {
@@ -247,69 +219,11 @@ const PostDetails = () => {
                     </div >
             }
 
-            {/* Full-screen image section */}
-            {
-                activeViewerIndex !== null && viewerMedia[activeViewerIndex] && (
-                    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/95 p-4" role="dialog" aria-label="Post media viewer" onClick={() => setActiveViewerIndex(null)}>
-                        <button type="button" onClick={() => setActiveViewerIndex(null)} className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white cursor-pointer">
-                            <X className="h-5 w-5" />
-                        </button>
-
-                        {
-                            activeViewerMedia?.mediaType === "image" && viewerImages.length > 1 && (
-                                <button type="button" onClick={(event) => {
-                                    event.stopPropagation();
-                                    const previousPosition = (activeImagePosition - 1 + viewerImages.length) % viewerImages.length;
-                                    setActiveViewerIndex(viewerImages[previousPosition].index);
-                                }}
-                                    className="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:left-6 sm:h-12 sm:w-12"
-                                >
-                                    <ChevronLeft className="h-6 w-6" />
-                                </button>
-                            )
-                        }
-
-                        <div className="flex h-[min(72vh,760px)] w-[min(92vw,1100px)] items-center justify-center" onClick={(event) => event.stopPropagation()}>
-                            {
-                                activeViewerMedia && <img src={activeViewerMedia.url} alt={`Post image ${activeImagePosition + 1}`} className="max-h-full max-w-full object-contain" />
-                            }
-                        </div>
-
-                        {
-                            activeViewerMedia?.mediaType === "image" && viewerImages.length > 1 && (
-                                <button type="button" onClick={(event) => { event.stopPropagation(); const nextPosition = (activeImagePosition + 1) % viewerImages.length; setActiveViewerIndex(viewerImages[nextPosition].index); }} aria-label="Next image" className="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:right-6 sm:h-12 sm:w-12">
-                                    <ChevronRight className="h-6 w-6" />
-                                </button>
-                            )
-                        }
-
-                        {
-                            activeViewerMedia?.mediaType === "image" && (
-                                <>
-                                    {
-                                        viewerImages.length > 1 && (
-                                            <div className="mt-4 flex max-w-full items-center gap-2 overflow-x-auto px-2" onClick={(event) => event.stopPropagation()}>
-                                                {
-                                                    viewerImages.map(({ item, index }) => (
-                                                        <button
-                                                            key={`${item.url}-${index}`}
-                                                            onClick={() => setActiveViewerIndex(index)}
-                                                            className={`relative h-12 w-12 shrink-0 overflow-hidden rounded border-2 bg-neutral-800 sm:h-14 sm:w-14 ${activeViewerIndex === index ? "border-white" : "border-transparent opacity-60 hover:opacity-100"}`}
-                                                        >
-                                                            <img src={item.url} alt="" className="h-full w-full object-cover" />
-                                                        </button>
-                                                    ))
-                                                }
-                                            </div>
-                                        )
-                                    }
-                                    <p className="mt-2 text-xs text-white/70">{activeImagePosition + 1} / {viewerImages.length}</p>
-                                </>
-                            )
-                        }
-                    </div>
-                )
-            }
+            <MediaViewer
+                media={viewerMedia}
+                currentIndex={activeViewerIndex}
+                onChangeIndex={setActiveViewerIndex}
+            />
         </div >
     );
 };

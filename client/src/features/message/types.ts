@@ -1,6 +1,6 @@
 import type { ApiResponse, ApiPaginationResponse } from "@/lib";
 import type { Author } from "../post";
-import type { Pagination } from "../comment/type";
+import type { Pagination } from "../comment/types";
 
 export interface Media {
     mediaType: 'image' | 'video',

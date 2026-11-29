@@ -1,6 +1,6 @@
 import { SOCKET_EVENTS } from './constants';
-import type { Notification } from '@/features/notification/type';
-import type { Message } from '@/features/message/type';
+import type { Notification } from '@/features/notification/types';
+import type { Message } from '@/features/message/types';
 
 export interface UserIdPayload {
     userId: string;

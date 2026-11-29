@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query';
-import type { Message } from '@/features/message/type';
+import type { Message } from '@/features/message/types';
 import { messageKeys } from '@/features/message/api/messageKeys';
 import { conversationKeys } from '@/features/conversation';
 import { useAuthStore, useChatStore } from '@/store';

@@ -1,4 +1,4 @@
-import type { FetchMessagesPayload } from "../type";
+import type { FetchMessagesPayload } from "../types";
 
 export const MESSAGE_ENDPOINTS = {
     create: '/messages',

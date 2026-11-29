@@ -1,5 +1,5 @@
 import { api } from '@/lib';
-import * as messageTypes from '../type';
+import * as messageTypes from '../types';
 import { MESSAGE_ENDPOINTS } from './messageEndpoints';
 
 export const createMessage = async (payload: messageTypes.CreateMessagePayload): Promise<messageTypes.CreateMessageResponse['data']> => {

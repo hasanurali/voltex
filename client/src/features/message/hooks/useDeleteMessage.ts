@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deleteMessage } from "../api/messageApi";
 import { messageKeys } from "../api/messageKeys";
-import type { FetchMessagesResponse } from "../type";
-
+import type { FetchMessagesResponse } from "../types";
+import { removeInfiniteQueryItem } from "@/utils";
+import { restoreQuerySnapshots } from "@/utils/queryCache";
 
 interface MessagePages {
     pages: FetchMessagesResponse['data'][];
@@ -25,20 +26,10 @@ export const useDeleteMessage = (conversationId: string, isTemporary: boolean) =
 
             const previousConversationMessages = queryClient.getQueriesData({ queryKey: messageKeys.conversationMessages(conversationId) });
 
-            queryClient.setQueryData(messageKeys.conversationMessages(conversationId), (oldData: MessagePages | undefined) => {
-
-                if (!oldData) {
-                    return oldData;
-                };
-
-                return {
-                    ...oldData,
-                    pages: oldData.pages.map((page) => ({
-                        ...page,
-                        messages: page.messages.filter((message) => message._id !== messageId)
-                    }))
-                };
-            });
+            queryClient.setQueryData<MessagePages>(
+                messageKeys.conversationMessages(conversationId),
+                (oldData) => removeInfiniteQueryItem(oldData, "messages", messageId)
+            );
 
             return {
                 previousConversationMessages
@@ -46,7 +37,7 @@ export const useDeleteMessage = (conversationId: string, isTemporary: boolean) =
         },
         onError: (_err, _messageId, context) => {
             if (!isTemporary) {
-                context?.previousConversationMessages?.forEach(([key, data]) => queryClient.setQueryData(key, data));
+                restoreQuerySnapshots(queryClient, context?.previousConversationMessages);
             };
         }
     });

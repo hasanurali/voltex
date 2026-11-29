@@ -1,18 +1,17 @@
-import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Smile } from "lucide-react";
-import EmojiPicker, { type EmojiClickData } from 'emoji-picker-react';
-import { Button } from "@/components";
+import { type EmojiClickData } from 'emoji-picker-react';
+import { Button, EmojiPickerItem } from "@/components";
 import { ImageWithSkeleton } from "@/components/media";
 import { useAuthStore } from "@/store";
-import { createCommentSchema, type CreateCommentFormValues } from "../schema/commentSchema";
+import { createCommentSchema, type CreateCommentFormValues } from "../schemas/commentSchema";
 import { useCreateComment } from "../hooks/useCreateComment";
 import { fieldApiError } from "@/utils";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useUpdateComment } from "../hooks/useUpdateComment";
-
+import { useCloseOnOutsideClick, useEmojiPickerPosition, useNavigateToProfile } from "@/hooks";
 
 interface CreateCommentSectionProps {
   postId?: string;
@@ -24,15 +23,13 @@ interface CreateCommentSectionProps {
   onClose?: () => void;
 };
 
-
 const CommentForm = ({ postId, parentComment, commentUpdateData, onClose }: CreateCommentSectionProps) => {
 
   const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState(false);
-  const [emojiPickerPosition, setEmojiPickerPosition] = useState<{ top: number; left: number; width: number } | null>(null);
 
   const auth = useAuthStore((state) => state.auth);
 
-  const navigate = useNavigate();
+  const navigateToProfile = useNavigateToProfile();
 
   const emojiButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -40,57 +37,10 @@ const CommentForm = ({ postId, parentComment, commentUpdateData, onClose }: Crea
     resolver: zodResolver(createCommentSchema)
   });
 
-  useEffect(() => {
+  const closeEmojiPicker = useCallback(() => setIsEmojiPickerOpen(false), []);
+  useCloseOnOutsideClick(isEmojiPickerOpen, closeEmojiPicker);
 
-    const removeEmojiPicker = () => {
-      if (isEmojiPickerOpen) {
-        setIsEmojiPickerOpen(false);
-      };
-    };
-
-    window.addEventListener('click', removeEmojiPicker);
-
-    return () => {
-      window.removeEventListener('click', removeEmojiPicker);
-    };
-  }, [isEmojiPickerOpen]);
-
-  useEffect(() => {
-
-    if (!isEmojiPickerOpen) {
-      setEmojiPickerPosition(null);
-      return;
-    };
-
-    const updateEmojiPickerPosition = () => {
-
-      const button = emojiButtonRef.current;
-      if (!button) {
-        return;
-      };
-
-      const rect = button.getBoundingClientRect();
-      const width = Math.min(350, Math.max(0, window.innerWidth - 24));
-      const height = 340;
-      const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
-      const belowTop = rect.bottom + 8;
-      const top = belowTop + height <= window.innerHeight - 12 ?
-        belowTop
-        :
-        Math.max(12, rect.top - height - 8);
-
-      setEmojiPickerPosition({ top, left, width });
-    };
-
-    updateEmojiPickerPosition();
-    window.addEventListener('resize', updateEmojiPickerPosition);
-    window.addEventListener('scroll', updateEmojiPickerPosition, true);
-
-    return () => {
-      window.removeEventListener('resize', updateEmojiPickerPosition);
-      window.removeEventListener('scroll', updateEmojiPickerPosition, true);
-    };
-  }, [isEmojiPickerOpen]);
+  const emojiPickerPosition = useEmojiPickerPosition(isEmojiPickerOpen, emojiButtonRef);
 
   const addEmoji = (emojiData: EmojiClickData) => {
 
@@ -168,7 +118,11 @@ const CommentForm = ({ postId, parentComment, commentUpdateData, onClose }: Crea
           {
             !commentUpdateData && <button
               type="button"
-              onClick={() => navigate(`/profile/${auth?.user.username}`)}
+              onClick={() => {
+                if (auth?.user.username) {
+                  navigateToProfile(auth?.user.username);
+                };
+              }}
               className="text-start cursor-pointer"
             >
               <ImageWithSkeleton
@@ -218,28 +172,14 @@ const CommentForm = ({ postId, parentComment, commentUpdateData, onClose }: Crea
           </button>
 
           {
-            isEmojiPickerOpen && emojiPickerPosition && createPortal(
-              <div
-                onClick={(e) => e.stopPropagation()}
-                style={{
-                  position: 'fixed',
-                  top: emojiPickerPosition.top,
-                  left: emojiPickerPosition.left,
-                  width: emojiPickerPosition.width,
-                  zIndex: 1000,
-                }}
-                className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_18px_40px_rgba(15,23,42,0.18)] ring-1 ring-black/5"
-              >
-                <EmojiPicker
-                  onEmojiClick={addEmoji}
-                  width={emojiPickerPosition.width}
-                  height={340}
-                  searchPlaceHolder="Search emoji"
-                  previewConfig={{ showPreview: false }}
-                />
-              </div>,
-              document.body
-            )
+            (isEmojiPickerOpen && emojiPickerPosition) && createPortal(
+              <EmojiPickerItem
+                onAddEmoji={addEmoji}
+                width={emojiPickerPosition.width}
+                top={emojiPickerPosition.top}
+                left={emojiPickerPosition.left}
+              />
+              , document.body)
           }
         </>
 

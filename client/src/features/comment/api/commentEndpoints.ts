@@ -1,4 +1,4 @@
-import type { FetchCommentPayload, FetchCommentReplyPayload } from "../type";
+import type { FetchCommentPayload, FetchCommentReplyPayload } from "../types";
 
 export const COMMENT_ENDPOINTS = {
     createComment: '/comments',

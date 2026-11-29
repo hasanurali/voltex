@@ -1,7 +1,7 @@
 import type { ApiResponse } from "@/lib";
 import type { ApiPaginationResponse } from "@/lib/types/api";
 import type { Author } from "../post";
-import type { CreateCommentFormValues, UpdateCommentFormValues } from "./schema/commentSchema";
+import type { CreateCommentFormValues, UpdateCommentFormValues } from "./schemas/commentSchema";
 import type { InfiniteData } from "@tanstack/react-query";
 
 export interface Comment {

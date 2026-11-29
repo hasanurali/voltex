@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -6,10 +6,11 @@ import { isAxiosError } from 'axios';
 import { Button, Input } from '@/components';
 import { loginSchema, type LoginFormValues } from '../schemas/authSchema';
 import { useLoginUser } from '../hooks/useLoginUser';
-import { fieldApiError, setSessionItem, getSessionItem, removeSessionItem } from '@/utils';
+import { fieldApiError, setSessionItem, removeSessionItem } from '@/utils';
 import { ROUTES } from '@/app/routes';
 import { useDebounce } from '@/hooks';
 import { AUTH_SESSION_KEYS } from '../sessionKeys';
+import { useAuthSession } from '../hooks/useAuthSession';
 
 const LoginForm = () => {
 
@@ -20,22 +21,15 @@ const LoginForm = () => {
     });
 
     const watchedEmail = useWatch({ control, name: 'email' });
-    const debouncedValue = useDebounce(watchedEmail, 500);
+    const debouncedEmail = useDebounce(watchedEmail, 500);
 
-    useEffect(() => {
-
-        if (debouncedValue) {
-            setSessionItem<string>(AUTH_SESSION_KEYS.loginDraftEmail, debouncedValue);
-        };
-    }, [debouncedValue]);
-
-    useEffect(() => {
-
-        const email = getSessionItem<string>(AUTH_SESSION_KEYS.loginDraftEmail);
-        if (email) {
-            setValue('email', email);
-        };
-    }, [setValue]);
+    const setValueCallback = useCallback(({ email }: { email: string }) => setValue('email', email), [setValue]);
+    useAuthSession(AUTH_SESSION_KEYS.loginDraftEmail,
+        {
+            email: debouncedEmail
+        },
+        setValueCallback
+    );
 
     const { mutate: loginUserMutate, isPending: isLoginUserPending } = useLoginUser();
     const onSubmit = (formValue: LoginFormValues) => {

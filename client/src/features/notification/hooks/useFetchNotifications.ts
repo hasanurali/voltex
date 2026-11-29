@@ -1,20 +1,11 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { notificationKeys } from "../api/queryKeys";
+import { notificationKeys } from "../api/notificationKeys";
 import { fetchNotifications } from "../api/notificationApi";
+import { useInfinitePaginatedQuery } from "@/hooks";
 
 export const useFetchNotifications = (limit: number = 10) => {
-    return useInfiniteQuery({
+    return useInfinitePaginatedQuery({
         queryKey: notificationKeys.fetchNotifications(limit),
-        queryFn: ({ pageParam }) => fetchNotifications({ page: pageParam, limit }),
-        initialPageParam: 1,
-        getNextPageParam: (lastPage) => {
-
-            if (!lastPage.pagination?.hasNextPage) {
-                return undefined;
-            };
-
-            return lastPage.pagination?.page + 1;
-        },
-        select: (data) => data.pages.flatMap((page) => page)
+        queryFn: (page) => fetchNotifications({ page, limit }),
+        select: (pages) => pages.flatMap((page) => page)
     });
 };

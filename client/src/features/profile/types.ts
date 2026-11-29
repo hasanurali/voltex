@@ -11,8 +11,8 @@ export type ProfileResponse = ApiResponse<{
 }>;
 export type UpdateUsernameResponse = ApiResponse<User>;
 export type UpdateProfileResponse = ApiResponse<{
-    updatedUser: User | null;
-    updatedProfile: Profile | null;
+    updatedUser?: User;
+    updatedProfile?: Profile;
 }>;
 export type UpdateAvatarResponse = ApiResponse<Profile>;
 export type UpdateCoverImageResponse = ApiResponse<Profile>;

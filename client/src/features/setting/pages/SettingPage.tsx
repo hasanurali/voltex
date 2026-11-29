@@ -2,7 +2,7 @@ import { Bell, Shield } from "lucide-react";
 import TopBar from "@/app/TopBar";
 import { useFetchUserSetting } from "../hooks/useFetchUserSetting";
 import { useUpdateUserSetting } from "../hooks/useUpdateUserSetting";
-import type { Setting } from "../type";
+import type { Setting } from "../types";
 import NotificationSettingCard from "../components/NotificationSettingCard";
 import PrivacySettingCard from "../components/PrivacySettingCard";
 import { notificationSettingItems, privacySettingItems } from "../constants";

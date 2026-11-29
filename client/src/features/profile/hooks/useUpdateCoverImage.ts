@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { updateCoverImage } from "../api/profileApi"
 import { profileKeys } from "../api/profileKeys";
-import type { AuthUser } from "@/features/auth";
+import { patchProfile } from "../utils/patchProfile";
 
 export const useUpdateCoverImage = (username: string) => {
 
@@ -11,14 +11,7 @@ export const useUpdateCoverImage = (username: string) => {
         mutationFn: updateCoverImage,
         meta: { skip401ErrorToast: true },
         onSuccess: (updatedProfile) => {
-            queryClient.setQueryData(profileKeys.detail(username), (oldData: AuthUser | undefined) => {
-
-                if (!oldData) {
-                    return oldData;
-                };
-
-                return { ...oldData, profile: updatedProfile };
-            });
+            queryClient.setQueryData(profileKeys.detail(username), patchProfile({ profile: updatedProfile }));
         }
     });
 };

@@ -2,7 +2,7 @@ import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import MobileTopBar from './MobileTopBar';
 import MobileBottomBar from './MobileBottomBar';
-import PostRightSideBar from './RightSideBar';
+import PostRightSidebar from './RightSidebar';
 import { usePostStore } from '@/store';
 import { PostCreateSection } from '@/features/post';
 import { X } from 'lucide-react';
@@ -68,7 +68,7 @@ const AppLayout = () => {
                             <Outlet />
                         </main>
 
-                        <PostRightSideBar />
+                        <PostRightSidebar />
                     </div>
 
                     <MobileBottomBar />

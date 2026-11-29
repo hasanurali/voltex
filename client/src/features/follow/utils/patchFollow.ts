@@ -4,6 +4,7 @@ import type { ProfileResponse } from "@/features/profile/types";
 import { userKeys } from "@/features/user/api/userKeys";
 import type { SearchUserResponse } from "@/features/user/types";
 import { followKeys } from "../api/followKeys";
+import { restoreQuerySnapshots } from "@/utils/queryCache";
 
 type ProfileData = ProfileResponse["data"];
 type SearchUserData = InfiniteData<SearchUserResponse["data"], number>;
@@ -92,7 +93,7 @@ export const patchFollow = async (queryClient: QueryClient, currentUsername: str
 };
 
 export const rollbackFollow = (queryClient: QueryClient, context?: FollowCacheContext) => {
-    context?.previousCurrentUserProfile.forEach(([key, data]) => queryClient.setQueryData(key, data));
-    context?.previousUserProfile.forEach(([key, data]) => queryClient.setQueryData(key, data));
-    context?.previousSearches.forEach(([key, data]) => queryClient.setQueryData(key, data));
+    restoreQuerySnapshots(queryClient, context?.previousCurrentUserProfile);
+    restoreQuerySnapshots(queryClient, context?.previousUserProfile);
+    restoreQuerySnapshots(queryClient, context?.previousSearches);
 };

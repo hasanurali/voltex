@@ -1,42 +1,19 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import SearchBar from "../components/SearchBar";
 import { useSearchUser } from "../hooks/useSearchUser";
 import UserCard from "../components/UserCard";
 import { useAuthStore } from "@/store";
 import { SentinelLoadingItem } from "@/components";
+import { useInfiniteScrollObserver } from "@/hooks";
 
 const SearchUserPage = () => {
 
   const [userSearchValue, setUserSearchValue] = useState('');
 
-  const observerTarget = useRef<HTMLDivElement | null>(null);
-
   const { data, hasNextPage, fetchNextPage, isFetchingNextPage } = useSearchUser(userSearchValue);
   const users = data ?? [];
 
-  useEffect(() => {
-
-    const observer = new IntersectionObserver((entries) => {
-
-      if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
-        fetchNextPage();
-      };
-
-    }, { threshold: 0.1 });
-
-    const currentTarget = observerTarget.current;
-    if (currentTarget) {
-      observer.observe(currentTarget);
-    };
-
-    return () => {
-
-      if (currentTarget) {
-
-        observer.unobserve(currentTarget);
-      };
-    };
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  const observerTarget = useInfiniteScrollObserver({ hasNextPage, isFetchingNextPage, fetchNextPage });
 
   const auth = useAuthStore((state) => state.auth);
 

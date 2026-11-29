@@ -1,5 +1,5 @@
 import { api } from '@/lib';
-import * as notificationType from '../type';
+import * as notificationType from '../types';
 import { NOTIFICATION_ENDPOINTS } from './notificationEndpoints';
 
 export const fetchNotifications = async (payload: notificationType.FetchNotificationsPayload): Promise<notificationType.FetchNotificationsResponse['data']> => {

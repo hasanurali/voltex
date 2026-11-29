@@ -1,4 +1,4 @@
-import type { FetchNotificationsPayload } from "../type";
+import type { FetchNotificationsPayload } from "../types";
 
 export const NOTIFICATION_ENDPOINTS = {
     fetchNotifications: ({ page = 1, limit = 10 }: FetchNotificationsPayload) => `/notifications?page=${page}&limit=${limit}`,

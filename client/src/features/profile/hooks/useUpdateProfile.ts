@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateProfile } from "../api/profileApi";
 import { profileKeys } from "../api/profileKeys";
-import { authKeys, type AuthUser } from "@/features/auth";
+import { authKeys } from "@/features/auth";
+import { patchProfile } from "../utils/patchProfile";
 
 export const useUpdateProfile = (username: string) => {
 
@@ -11,29 +12,14 @@ export const useUpdateProfile = (username: string) => {
         mutationFn: updateProfile,
         meta: { skip401ErrorToast: true },
         onSuccess: (data) => {
-            queryClient.setQueryData(profileKeys.detail(username), (oldData: AuthUser | undefined) => {
-
-                if (!oldData) {
-                    return oldData;
-                };
-
-                return {
-                    ...oldData,
-                    user: data.updatedUser ?? oldData.user,
-                    profile: data.updatedProfile ?? oldData.profile
-                };
-            });
-            queryClient.setQueryData(authKeys.me(), (oldData: AuthUser | undefined) => {
-
-                if (!oldData) {
-                    return oldData;
-                };
-
-                return {
-                    ...oldData,
-                    user: data.updatedUser ?? oldData.user
-                };
-            });
+            queryClient.setQueryData(
+                profileKeys.detail(username),
+                patchProfile({ user: data.updatedUser, profile: data.updatedProfile })
+            );
+            queryClient.setQueryData(
+                authKeys.me(),
+                patchProfile({ user: data.updatedUser })
+            );
         }
     });
 };

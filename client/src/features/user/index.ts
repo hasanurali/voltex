@@ -1,2 +1,2 @@
-export { default as SearchUserPage } from './page/SearchUserPage';
+export { default as SearchUserPage } from './pages/SearchUserPage';
 export { useCheckUserStatuses } from './hooks/useCheckUserStatuses';

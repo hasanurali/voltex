@@ -1,18 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import TopBar from "@/app/TopBar";
 import { useAuthStore, usePresenceStore } from "@/store";
-import { ImageWithSkeleton } from "@/components/media";
+import { PresenceAvatar } from "@/components/media";
 import { useFetchConversationDetails } from "../hooks/useFetchConversationDetails";
 import { SentinelLoadingItem, Spinner } from "@/components";
 import { CreateMessageInput, MessageCard, TemporaryMessageCard, useFetchConversationMessages } from "@/features/message";
-import type { Message, TemporaryMessage } from "@/features/message/type";
+import type { Message, TemporaryMessage } from "@/features/message/types";
 import { messageKeys } from "@/features/message/api/messageKeys";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMarkAllConversationMessagesAsRead } from "../hooks/useMarkAllConversationMessagesAsRead";
 import { toast } from "sonner";
 import UserInfoSkeleton from "../components/UserInfoSkeleton";
 import { useConversationRoom, useMessagesRead, useSubscribeToUsers, useTypingIndicator } from "@/features/socket";
+import { useInfiniteScrollObserver, useNavigateToProfile } from "@/hooks";
+import { useConversationMessageScroll } from "../hooks/useConversationMessageScroll";
 
 interface UserInfo {
     displayName: string;
@@ -26,14 +28,6 @@ const ConversationDetailsPage = () => {
 
     const [temporaryMessages, setTemporaryMessages] = useState(new Map<string, TemporaryMessage>());
 
-    const observerTarget = useRef<HTMLDivElement>(null);
-    const containerRef = useRef<HTMLDivElement>(null);
-    const messageListLastItemRef = useRef<HTMLDivElement>(null);
-    const firstMessageRef = useRef<HTMLDivElement>(null);
-    const previousCursorLength = useRef(0);
-    const previousMessagesLength = useRef(0);
-    const isCompleteInitialRender = useRef(false);
-
     const auth = useAuthStore((state) => state.auth);
 
     const queryClient = useQueryClient();
@@ -41,6 +35,7 @@ const ConversationDetailsPage = () => {
     const location = useLocation();
 
     const navigate = useNavigate();
+    const navigateToProfile = useNavigateToProfile();
 
     const { data: conversationDetails, isPending: isFetchConversationPending, isError } = useFetchConversationDetails(id ?? '');
     const conversationId = conversationDetails?._id;
@@ -49,79 +44,12 @@ const ConversationDetailsPage = () => {
 
     const { data, hasNextPage, fetchNextPage, isFetchingNextPage, isPending: isFetchMessagePending, isError: isFetchMessageError } = useFetchConversationMessages(conversationDetails?._id ?? '');
     const messages = useMemo(() => data?.data ?? [], [data?.data]);
-    const messagesLength = messages.length + temporaryMessages.size;
+
+    const observerTarget = useInfiniteScrollObserver({ hasNextPage, isFetchingNextPage, fetchNextPage });
 
     const { mutate: markAllConversationMessagesAsReadMutate } = useMarkAllConversationMessagesAsRead();
 
-    useEffect(() => {
-
-        const observer = new IntersectionObserver((entries) => {
-
-            if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
-                fetchNextPage();
-            };
-
-        }, { threshold: 0.1 });
-
-        const currentTarget = observerTarget.current;
-        if (currentTarget) {
-            observer.observe(currentTarget);
-        };
-
-        return () => {
-
-            if (currentTarget) {
-
-                observer.unobserve(currentTarget);
-            };
-        };
-    }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
-
-    useEffect(() => {
-
-        if (messagesLength === previousMessagesLength.current - 1) {
-            return;
-        };
-
-        const container = containerRef.current;
-        const firstMessage = firstMessageRef.current;
-        const lastItem = messageListLastItemRef.current;
-        const currentCursorLength = data?.cursorLength ?? 0;
-
-        if (previousCursorLength.current > 0 && currentCursorLength !== previousCursorLength.current && container && firstMessage && isCompleteInitialRender.current) {
-
-            previousCursorLength.current = currentCursorLength;
-
-            const containerRect = container.getBoundingClientRect();
-            const firstMessageRect = firstMessage.getBoundingClientRect();
-            const targetScrollTop = (firstMessageRect.top - containerRect.top) + container.scrollTop;
-
-            container.scrollTo({
-                top: targetScrollTop,
-                behavior: 'auto'
-            });
-
-            return;
-        };
-
-        if (lastItem && isCompleteInitialRender.current) {
-            lastItem.scrollIntoView({
-                behavior: 'smooth'
-            });
-
-            return;
-        };
-
-        if (container && messages.length > 0) {
-            isCompleteInitialRender.current = true;
-            previousCursorLength.current = currentCursorLength;
-
-            container.scrollTo({
-                top: container.scrollHeight,
-                behavior: 'auto'
-            });
-        };
-    }, [messages, temporaryMessages, data?.cursorLength, messagesLength]);
+    const { containerRef, firstMessageRef, messageListLastItemRef, setPreviousMessagesLength } = useConversationMessageScroll({ messages, temporaryMessages, cursorLength: data?.cursorLength });
 
     useEffect(() => {
         return () => {
@@ -137,17 +65,18 @@ const ConversationDetailsPage = () => {
 
     const messagedUser = conversationDetails?.participants.filter(participant => participant._id !== auth?.user._id)[0];
     const userInfo: UserInfo | null = location.state;
+    const otherUser = messagedUser ?? userInfo;
 
-    const navigateToProfile = (e: React.MouseEvent) => {
+    const handleNavigateToProfile = (e: React.MouseEvent) => {
         e.stopPropagation();
-        navigate(`/profile/${messagedUser?.username || userInfo?.username}`);
+
+        const username = otherUser?.username;
+        if (username) {
+            navigateToProfile(username);
+        };
     };
 
-    const setPreviousMessagesLength = () => {
-        previousMessagesLength.current = messagesLength;
-    };
-
-    const otherUserId = conversationDetails?.participants.find(participant => participant._id !== auth?.user._id)?._id;
+    const otherUserId = messagedUser?._id;
     useSubscribeToUsers(otherUserId ? [otherUserId] : []);
 
     const isOnline = usePresenceStore((state) => otherUserId ? state.userStatuses[otherUserId] : undefined);
@@ -182,8 +111,8 @@ const ConversationDetailsPage = () => {
     });
 
     if (isError && !userInfo) {
-        navigate('/conversations');
         toast.error('Conversation not found or unavailable')
+        navigate('/conversations');
         return;
     };
 
@@ -191,26 +120,18 @@ const ConversationDetailsPage = () => {
         <>
             <TopBar>
                 <span className="flex gap-3">
-                    <button
-                        type="button"
-                        onClick={navigateToProfile}
-                        className="cursor-pointer relative"
-                    >
-                        <ImageWithSkeleton
-                            src={messagedUser?.avatar || userInfo?.avatar}
-                            alt={(messagedUser?.displayName || userInfo?.displayName) as string}
-                            className="h-full w-full rounded-full object-cover"
-                            containerClassName="h-12 w-12 shrink-0 rounded-full bg-secondary-100"
-                        />
-
-                        <div className={`absolute w-3 h-3 ${isOnline ? 'bg-green-400' : 'bg-gray-400'} rounded-full -right-0.5 top-8 border-2 border-white`}></div>
-                    </button>
+                    <PresenceAvatar
+                        isOnline={isOnline}
+                        displayName={otherUser?.displayName ?? ''}
+                        avatar={otherUser?.avatar}
+                        onNavigate={handleNavigateToProfile}
+                    />
                     {
-                        isFetchConversationPending && !userInfo ?
+                        (isFetchConversationPending && !userInfo) ?
                             <UserInfoSkeleton />
                             :
                             <span className="flex flex-col">
-                                <span onClick={navigateToProfile} className="text-[18px] font-medium cursor-pointer">{messagedUser?.displayName || userInfo?.displayName}</span>
+                                <span onClick={handleNavigateToProfile} className="text-[18px] font-medium cursor-pointer">{otherUser?.displayName}</span>
                                 <span className="text-sm text-secondary-500">{isTyping ? 'typing...' : isOnline ? 'online' : 'offline'}</span>
                             </span>
                     }

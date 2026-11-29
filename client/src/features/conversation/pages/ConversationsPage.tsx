@@ -2,39 +2,15 @@ import TopBar from "@/app/TopBar";
 import ConversationCard from "../components/ConversationCard";
 import { useFetchConversations } from "../hooks/useFetchConversations";
 import { SentinelLoadingItem } from "@/components";
-import { useEffect, useRef } from "react";
 import { useSubscribeToUsers } from "@/features/socket";
+import { useInfiniteScrollObserver } from "@/hooks";
 
 const ConversationsPage = () => {
-
-    const observerTarget = useRef<HTMLDivElement | null>(null);
 
     const { data, hasNextPage, fetchNextPage, isFetchingNextPage, isPending: isFetchConversationsPending, isError: isFetchConversationsError } = useFetchConversations();
     const conversations = data ?? [];
 
-    useEffect(() => {
-
-        const observer = new IntersectionObserver((entries) => {
-
-            if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
-                fetchNextPage();
-            };
-
-        }, { threshold: 0.1 });
-
-        const currentTarget = observerTarget.current;
-        if (currentTarget) {
-            observer.observe(currentTarget);
-        };
-
-        return () => {
-
-            if (currentTarget) {
-
-                observer.unobserve(currentTarget);
-            };
-        };
-    }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+    const observerTarget = useInfiniteScrollObserver({ hasNextPage, isFetchingNextPage, fetchNextPage });
 
     const outherUserIds = conversations.map((conversation) => conversation.participant._id);
     useSubscribeToUsers(outherUserIds);

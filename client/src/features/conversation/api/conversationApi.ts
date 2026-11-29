@@ -1,5 +1,5 @@
 import { api } from '@/lib';
-import * as conversationTypes from '../type';
+import * as conversationTypes from '../types';
 import { CONVERSATION_ENDPOINTS } from './conversationEndpoints';
 
 export const fetchConversations = async (payload: conversationTypes.FetchConversationsPayload): Promise<conversationTypes.FetchConversationsResponse['data']> => {
