@@ -3,13 +3,10 @@ import { createPortal } from 'react-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { type EmojiClickData } from 'emoji-picker-react';
-import { CircleAlert, Globe2, Image as ImageIcon, LoaderCircle, Smile, Trash2, UsersRound, Video, X } from 'lucide-react';
+import { CircleAlert, Globe2, Image as ImageIcon, LoaderCircle, Smile, UsersRound, Video } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuthStore, usePostStore } from '@/store';
 import { EditorContent, useEditor } from '@tiptap/react';
-import { Extension } from '@tiptap/core';
-import { Plugin, PluginKey } from '@tiptap/pm/state';
-import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
 import starterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import { Placeholder } from '@tiptap/extensions';
@@ -17,61 +14,17 @@ import { createPostSchema, type CreatePostFormValues } from '../schemas/postSche
 import type { CreatePostPayload, MediaPayloadItem } from '../types';
 import { useCreatePost } from '../hooks/useCreatePost';
 import { useUpdatePost } from '../hooks/useUpdatePost';
-import { MAX_IMAGES, MAX_VIDEO_SIZE } from '../constants';
 import { fieldApiError, filterDirtyInputs } from '@/utils';
 import { usePostDetails } from '../hooks/usePostDetails';
 import { ImageWithSkeleton } from '@/components/media';
-import { useCloseOnOutsideClick, useEmojiPickerPosition, useObjectUrlManager } from '@/hooks';
+import { useCloseOnOutsideClick, useEmojiPickerPosition } from '@/hooks';
 import { EmojiPickerItem } from '@/components';
 import { uploadMediaFiles } from '@/lib';
-
-interface SelectedMedia {
-    file?: File;
-    previewUrl: string;
-    mediaType: 'image' | 'video';
-};
-
-const HashtagHighlight = Extension.create({
-    name: 'hashtagHighlight',
-    addProseMirrorPlugins() {
-        return [new Plugin({
-            key: new PluginKey('hashtagHighlight'),
-            props: {
-                decorations: (state) => {
-                    const decorations: Decoration[] = [];
-                    const hashtagPattern = /(^|[^\p{L}\p{N}_])#([\p{L}\p{N}_]*)/gu;
-
-                    state.doc.descendants((node, position) => {
-                        if (!node.isText || !node.text) {
-                            return;
-                        };
-
-                        for (const match of node.text.matchAll(hashtagPattern)) {
-                            const start = position + (match.index ?? 0) + match[1].length;
-                            const end = start + match[0].length - match[1].length;
-                            decorations.push(Decoration.inline(start, end, { class: 'text-sky-600 font-semibold' }));
-                        };
-                    });
-
-                    return DecorationSet.create(state.doc, decorations);
-                },
-            },
-        })];
-    },
-});
-
-const preventEditorDragDrop = (_view: EditorView, e: DragEvent) => {
-
-    e.preventDefault();
-    e.stopPropagation();
-
-    if (e.dataTransfer) {
-        e.dataTransfer.dropEffect = 'none';
-    };
-
-    return true;
-};
-
+import { usePostMedia } from '../hooks/usePostMedia';
+import PostMediaPreview from './PostMediaPreview';
+import PostUploadProgress from './PostUploadProgress';
+import { HashtagHighlight, preventEditorDragDrop } from '../utils/postEditorExtensions';
+import { parsePostContent } from '../utils/parsePostContent';
 
 interface PostCreateSectionProps {
     isModelOpen?: boolean;
@@ -80,12 +33,9 @@ interface PostCreateSectionProps {
     className?: string
 };
 
-
 const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId = null, className = '' }: PostCreateSectionProps) => {
 
     const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState(false);
-    const [selectedMedia, setSelectedMedia] = useState<SelectedMedia[]>([]);
-    const [canRemoveAllMedia, setCanRemoveAllMedia] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
     const [uploadProgressByFile, setUploadProgressByFile] = useState<number[]>([]);
 
@@ -110,7 +60,6 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
 
     const contentLength = watch('content')?.length ?? 0;
     const visibility = watch('visibility') ?? 'public';
-    const hasExistingMedia = Boolean(updatePostId && selectedMedia.some((media) => !media.file));
 
     const { data: updatePostData, isPending: isPostDetailsPending } = usePostDetails(updatePostId ?? "");
     const isFetchingDetails = Boolean(updatePostId && isPostDetailsPending);
@@ -143,8 +92,6 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
         }
     });
 
-    const { createUrl, revokeUrl } = useObjectUrlManager();
-
     const addEmoji = (emojiData: EmojiClickData) => {
         editor?.chain().focus().insertContent(emojiData.emoji).run();
         setIsEmojiPickerOpen(false);
@@ -163,91 +110,19 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
         };
     };
 
-    const addFiles = (e: React.ChangeEvent<HTMLInputElement>, mediaType: 'image' | 'video') => {
+    const {
+        selectedMedia, canRemoveAllMedia, hasExistingMedia, canAddImages, canAddVideo, mediaToUpload,
+        addFiles, removeMedia, clearMedia, removeAllMedia, loadExistingMedia
+    } = usePostMedia(updatePostId);
 
-        const files = Array.from(e.target.files ?? []);
-        e.target.value = '';
-
-        if (!files.length) {
-            return;
-        };
-
-        if (hasExistingMedia) {
-            toast.error('Remove all current media before adding replacements');
-            return;
-        };
-
-        if (mediaType === 'video') {
-
-            const video = files[0];
-
-            if (selectedMedia.length) {
-                toast.error('A video cannot be combined with images. Remove the current media first');
-            }
-            else if (video.size > MAX_VIDEO_SIZE) {
-                toast.error('Videos must be 100 MB or smaller');
-            }
-            else {
-                setSelectedMedia([{ file: video, previewUrl: createUrl(video), mediaType }]);
-            };
-
-            return;
-        };
-
-        if (selectedMedia.some((media) => media.mediaType === 'video')) {
-            toast.error('Remove the selected video before adding images');
-            return;
-        };
-
-        const availableSlots = MAX_IMAGES - selectedMedia.length;
-        const acceptedFiles = files.slice(0, availableSlots);
-
-        if (files.length > availableSlots) {
-            toast.error(`You can add up to ${MAX_IMAGES} images to a post.`);
-        };
-
-        if (acceptedFiles.length) {
-
-            setSelectedMedia(currentMedia => [
-                ...currentMedia,
-                ...acceptedFiles.map(file => ({ file, previewUrl: createUrl(file), mediaType })),
-            ]);
-        };
-    };
-
-    const removeMedia = (index: number) => {
-
-        setSelectedMedia(currentMedia => {
-
-            const removedMedia = currentMedia[index];
-
-            if (removedMedia) {
-                revokeUrl(removedMedia.previewUrl);
-            };
-
-            return currentMedia.filter((_, mediaIndex) => mediaIndex !== index);
-        });
-    };
-
-    const removeAllMedia = () => {
-        selectedMedia.forEach(({ previewUrl }) => revokeUrl(previewUrl));
-        setSelectedMedia([]);
+    const handleRemoveAllMedia = () => {
+        removeAllMedia();
         setValue('media', [], { shouldDirty: true, shouldValidate: true });
-        setCanRemoveAllMedia(false);
     };
 
     const onSubmit = async (values: CreatePostFormValues) => {
 
-        const originalContent = values.content?.trim() ?? '';
-        const hashtags = [...new Set(
-            Array.from(originalContent.matchAll(/(?:^|[^\p{L}\p{N}_])#([\p{L}\p{N}_]+)/gu), ([, hashtag]) => hashtag.toLowerCase())
-        )];
-
-        const content = originalContent
-            .replace(/(^|[^\p{L}\p{N}_])#[\p{L}\p{N}_]+/gu, '$1')
-            .replace(/[ \t]{2,}/g, ' ')
-            .replace(/ *\n */g, '\n')
-            .trim();
+        const { content, hashtags } = parsePostContent(values.content);
 
         if (!content && selectedMedia.length === 0) {
             toast.error('Write something or add media before posting');
@@ -255,7 +130,6 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
         };
 
         setIsUploading(true);
-        const mediaToUpload = selectedMedia.filter((item): item is SelectedMedia & { file: File } => Boolean(item.file));
         setUploadProgressByFile(mediaToUpload.map(() => 0));
 
         try {
@@ -298,8 +172,7 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
                 );
 
                 if (isSameContent && isSameHashtags && !media) {
-                    selectedMedia.forEach(({ previewUrl }) => revokeUrl(previewUrl));
-                    setSelectedMedia([]);
+                    clearMedia();
                     reset({ content: '', media: [], visibility: 'public' });
                     editor?.commands.clearContent();
                     resetPostUpdateData();
@@ -311,8 +184,7 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
                 await createPost(payload);
             };
 
-            selectedMedia.forEach(({ previewUrl }) => revokeUrl(previewUrl));
-            setSelectedMedia([]);
+            clearMedia();
             reset({ content: '', media: [], visibility: 'public' });
             editor?.commands.clearContent();
 
@@ -340,8 +212,7 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
 
             const { content, media, hashtags, visibility } = updatePostData;
 
-            setSelectedMedia(media.map(({ url, mediaType }) => ({ previewUrl: url, mediaType })));
-            setCanRemoveAllMedia(media.some(({ mediaType }) => mediaType === 'image'));
+            loadExistingMedia(media);
 
             const hashtagsAtEnd = (hashtags ?? [])
                 .map((hashtag) => hashtag.trim())
@@ -370,7 +241,7 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
                 }, { emitUpdate: false });
             };
         };
-    }, [editor, updatePostId, updatePostData, setValues]);
+    }, [editor, updatePostId, updatePostData, setValues, loadExistingMedia]);
 
     if (!editor) {
         return null;
@@ -378,15 +249,7 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
 
     const isPending = isCreatePending || isUpdatePending;
     const isBusy = isPending || isUploading;
-    const mediaToUpload = selectedMedia.filter((item): item is SelectedMedia & { file: File } => Boolean(item.file));
-    const totalUploadSize = mediaToUpload.reduce((total, { file }) => total + file.size, 0);
-    const uploadProgressPercent = totalUploadSize > 0 ?
-        Math.round(mediaToUpload.reduce((total, { file }, index) => total + file.size * (uploadProgressByFile[index] ?? 0) / 100, 0) / totalUploadSize * 100)
-        :
-        0;
     const isMediaUploading = isUploading && !isPending && selectedMedia.length > 0;
-    const canAddImages = !hasExistingMedia && !selectedMedia.some((media) => media.mediaType === 'video') && selectedMedia.length < MAX_IMAGES;
-    const canAddVideo = !hasExistingMedia && selectedMedia.length === 0;
 
     return (
         <>
@@ -414,62 +277,15 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
                             <div className="min-w-0 flex-1">
                                 <EditorContent editor={editor} />
                                 {errors.content?.message && <p className="mt-2 text-sm text-red-600">{errors.content.message}</p>}
-                                {
-                                    selectedMedia.length > 0 && (
-                                        <div className="mt-3">
-                                            {
-                                                updatePostId && canRemoveAllMedia && (
-                                                    <div className="mb-2 flex min-w-0 flex-nowrap items-center justify-between gap-1">
-                                                        <span className="shrink-0 whitespace-nowrap text-[11px] font-medium text-gray-500 sm:text-xs">Attached media</span>
-                                                        <button
-                                                            type="button"
-                                                            onClick={removeAllMedia}
-                                                            disabled={isBusy}
-                                                            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-1.5 text-[11px] font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 sm:gap-1.5 sm:px-2.5 sm:text-xs cursor-pointer"
-                                                        >
-                                                            <Trash2 className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
-                                                            Remove all media
-                                                        </button>
-                                                    </div>
-                                                )
-                                            }
-                                            <div className={selectedMedia[0].mediaType === 'image' ? 'grid grid-cols-3 gap-2 sm:grid-cols-5' : 'flex w-full'}>
-                                                {
-                                                    selectedMedia.map(({ file, previewUrl, mediaType }, index) => (
-                                                        <div
-                                                            key={file ? `${file.name}-${file.lastModified}-${index}` : previewUrl}
-                                                            className={mediaType === 'image' ?
-                                                                'relative aspect-square w-full max-w-28 overflow-hidden rounded-md border border-gray-200 bg-gray-100'
-                                                                :
-                                                                'relative w-full max-w-md overflow-hidden rounded-xl border border-gray-200 bg-black shadow-sm'}
-                                                        >
-                                                            {
-                                                                mediaType === 'image' ? (
-                                                                    <img src={previewUrl} alt={file?.name ?? 'Post image'} className="h-full w-full object-contain" />
-                                                                ) : (
-                                                                    <video src={previewUrl} controls className="block aspect-video w-full bg-black object-contain" />
-                                                                )
-                                                            }
-                                                            {
-                                                                !canRemoveAllMedia && (
-                                                                    <button
-                                                                        type="button"
-                                                                        onClick={() => removeMedia(index)}
-                                                                        aria-label={`Remove ${file?.name ?? 'media'}`}
-                                                                        title="Remove media"
-                                                                        className="absolute right-2 top-2 z-20 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-white/95 text-gray-800 shadow-md ring-1 ring-black/10 transition hover:bg-red-600 hover:text-white sm:h-8 sm:w-8"
-                                                                    >
-                                                                        <X className="h-4 w-4" />
-                                                                    </button>
-                                                                )
-                                                            }
-                                                        </div>
-                                                    ))
-                                                }
-                                            </div>
-                                        </div>
-                                    )
-                                }
+
+                                <PostMediaPreview
+                                    selectedMedia={selectedMedia}
+                                    showRemoveAll={Boolean(updatePostId && canRemoveAllMedia)}
+                                    canRemoveEach={!canRemoveAllMedia}
+                                    isBusy={isBusy}
+                                    onRemove={removeMedia}
+                                    onRemoveAll={handleRemoveAllMedia}
+                                />
                             </div>
                     }
                 </div>
@@ -556,25 +372,13 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
                             className="inline-flex items-center gap-2 rounded-full bg-[#0f1419] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#272c30] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                         >
                             {isBusy && <LoaderCircle className="h-4 w-4 animate-spin" />}
-                            {
-                                isPending ? (
-                                    updatePostData ?
-                                        'Updating…'
-                                        :
-                                        'Posting…'
-                                ) : (
-                                    isMediaUploading ?
-                                        'Uploading…'
-                                        :
-                                        isUploading ? (
-                                            'Uploading…'
-                                        ) : (
-                                            updatePostData ?
-                                                'Update'
-                                                :
-                                                'Post'
-                                        )
-                                )
+                            {isPending ?
+                                (updatePostData ? 'Updating…' : 'Posting…')
+                                :
+                                isUploading ?
+                                    'Uploading…'
+                                    :
+                                    (updatePostData ? 'Update' : 'Post')
                             }
                         </button>
                     </div>
@@ -592,26 +396,12 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
                 }
 
                 {/* Upload progress bar */}
-                {
-                    isMediaUploading && (
-                        <div className="mt-3 sm:ml-14">
-                            <div className="mb-1 flex justify-between text-xs text-gray-500">
-                                <span>Uploading media</span>
-                                <span>{uploadProgressPercent}%</span>
-                            </div>
-                            <div
-                                role="progressbar"
-                                aria-label="Media upload progress"
-                                aria-valuemin={0}
-                                aria-valuemax={100}
-                                aria-valuenow={uploadProgressPercent}
-                                className="h-1.5 overflow-hidden rounded-full bg-gray-100"
-                            >
-                                <div className="h-full rounded-full bg-sky-600 transition-[width] duration-200" style={{ width: `${uploadProgressPercent}%` }} />
-                            </div>
-                        </div>
-                    )
-                }
+                {isMediaUploading && (
+                    <PostUploadProgress
+                        files={mediaToUpload.map(({ file }) => file)}
+                        progressByFile={uploadProgressByFile}
+                    />
+                )}
             </form>
         </>
     );
