@@ -131,7 +131,7 @@ const ConversationDetailsPage = () => {
                             <UserInfoSkeleton />
                             :
                             <span className="flex flex-col">
-                                <span onClick={handleNavigateToProfile} className="text-[18px] font-medium cursor-pointer">{otherUser?.displayName}</span>
+                                <button onClick={handleNavigateToProfile} className="text-[18px] font-medium cursor-pointer">{otherUser?.displayName}</button>
                                 <span className="text-sm text-secondary-500">{isTyping ? 'typing...' : isOnline ? 'online' : 'offline'}</span>
                             </span>
                     }
