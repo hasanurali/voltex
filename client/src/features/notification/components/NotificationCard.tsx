@@ -48,10 +48,7 @@ const NotificationCard = ({ notification, onOpen }: NotificationCardProps) => {
   };
 
   return (
-    <div
-      onClick={handleOpen}
-      className={`flex w-full items-start gap-3 border-b border-secondary-200 px-3 py-4 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-800 cursor-pointer sm:px-4 ${isRead ? "bg-white hover:bg-[#f9f9f9]" : "bg-sky-50/70 hover:bg-sky-50"} relative`}
-    >
+    <div className={`flex w-full items-start gap-3 border-b border-secondary-200 px-3 py-4 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-800 sm:px-4 ${isRead ? "bg-white hover:bg-[#f9f9f9]" : "bg-sky-50/70 hover:bg-sky-50"} relative`}>
 
       {/* Avatar with notification type badge */}
       <div className="relative shrink-0">
@@ -123,9 +120,17 @@ const NotificationCard = ({ notification, onOpen }: NotificationCardProps) => {
         )
       }
 
+      {/* a11y: transparent button on top of the content so the whole card is one click target */}
+      <button
+        onClick={handleOpen}
+        type="button"
+        aria-label={`${triggeredBy.displayName} ${text}`}
+        className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-800"
+      />
+
       <ContentActionMenu
         triggerLabel="Notification options"
-        menuClassName="top-4 right-3 w-36"
+        menuClassName="top-4 right-3 w-36 z-20"
         title="Delete this notification?"
         description="This action can't be undone. Are you sure you want to delete this notification?"
         onDelete={handleDeleteNotification}
