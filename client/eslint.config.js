@@ -4,6 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
+import jsxA11y from 'eslint-plugin-jsx-a11y'
 
 export default defineConfig([
   globalIgnores(['dist']),
@@ -14,6 +15,7 @@ export default defineConfig([
       tseslint.configs.recommended,
       reactHooks.configs.flat.recommended,
       reactRefresh.configs.vite,
+      jsxA11y.flatConfigs.recommended
     ],
     languageOptions: {
       globals: globals.browser,
@@ -26,6 +28,11 @@ export default defineConfig([
         caughtErrorsIgnorePattern: '^_',
         ignoreRestSiblings: true,
       }],
+      'no-warning-comments': ['warn', { terms: ['a11y-todo'], location: 'anywhere' }],
+      'jsx-a11y/alt-text': 'error',
+      'jsx-a11y/click-events-have-key-events': 'error',
+      'jsx-a11y/no-static-element-interactions': 'error',
+      'jsx-a11y/label-has-associated-control': 'error',
     },
   },
 ])
