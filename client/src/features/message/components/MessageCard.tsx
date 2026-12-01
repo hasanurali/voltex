@@ -84,32 +84,41 @@ const MessageCard = ({ message, isOwnMessage, setPreviousMessagesLength, deleteM
                         {/* Media Attachments */}
                         {
                             previewMedia && (
-                                <div onClick={() => setCurrentMediaIndex(0)} className={`relative aspect-square w-60 max-w-full overflow-hidden rounded-xl bg-neutral-200 ${messageMedia.length ? 'cursor-zoom-in' : 'cursor-pointer'}`}>
-                                    {
-                                        previewMedia.mediaType === 'image' ? (
+                                <div className={`relative aspect-square w-60 max-w-full overflow-hidden rounded-xl bg-neutral-200`}>
+                                    {previewMedia.mediaType === 'image' ? (
+                                        <button
+                                            onClick={() => setCurrentMediaIndex(0)}
+                                            type="button"
+                                            aria-label={
+                                                additionalMediaCount > 0 ?
+                                                    `Open message attachments, ${additionalMediaCount} more`
+                                                    :
+                                                    'Open message attachment'
+                                            }
+                                            className="block h-full w-full cursor-zoom-in"
+                                        >
                                             <ImageWithSkeleton
                                                 src={previewMedia.url}
                                                 alt="Message attachment"
                                                 className="h-full w-full object-cover"
                                                 containerClassName="h-full w-full"
                                             />
-                                        ) : (
-                                            <video
-                                                src={previewMedia.url}
-                                                aria-label="Message video attachment"
-                                                controls
-                                                className="h-full w-full object-cover"
-                                            />
-                                        )
-                                    }
-                                    {
-                                        previewMedia.mediaType === 'image' && additionalMediaCount > 0 && (
-                                            <div className="absolute inset-0 flex items-center justify-center bg-black/40 text-2xl font-semibold text-white">
-                                                +{additionalMediaCount}
-                                            </div>
-                                        )
-                                    }
-
+                                            {additionalMediaCount > 0 && (
+                                                <span className="absolute inset-0 flex items-center justify-center bg-black/40 text-2xl font-semibold text-white">
+                                                    +{additionalMediaCount}
+                                                </span>
+                                            )}
+                                        </button>
+                                    ) : (
+                                        // a11y: user-uploaded video, no caption file exists
+                                        // eslint-disable-next-line jsx-a11y/media-has-caption
+                                        <video
+                                            src={previewMedia.url}
+                                            aria-label="Message video attachment"
+                                            controls
+                                            className="h-full w-full object-cover"
+                                        />
+                                    )}
                                 </div>
                             )
                         }
