@@ -46,6 +46,8 @@ const PostMediaPreview = ({ selectedMedia, showRemoveAll, canRemoveEach, isBusy,
                             mediaType === 'image' ?
                                 <img src={previewUrl} alt={file?.name ?? 'Post image'} className="h-full w-full object-contain" />
                                 :
+                                // a11y: user-uploaded video, no caption file exists
+                                // eslint-disable-next-line jsx-a11y/media-has-caption
                                 <video src={previewUrl} controls className="block aspect-video w-full bg-black object-contain" />
                         }
 

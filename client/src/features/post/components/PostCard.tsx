@@ -95,12 +95,28 @@ const PostCard = ({ post }: PostCardProps) => {
     };
 
     return (
-        <div ref={postRef} onClick={() => navigate(`/posts/${post._id}`)} className={`relative max-w-215 w-full min-w-0 h-fit flex gap-1 bg-white border-b border-b-secondary-200 p-3 sm:p-4 md:p-6 py-5 cursor-pointer transition-colors duration-200 ${isEditMenuOpen ? "" : "hover:bg-[#f9f9f9]"}`}>
+        <div
+            ref={postRef}
+            onClick={() => navigate(`/posts/${post._id}`)}
+            onKeyDown={(e) => {
+                if (e.target !== e.currentTarget) {
+                    return;
+                };
+
+                if (e.key === 'Enter') {
+                    navigate(`/posts/${post._id}`);
+                };
+            }}
+            role="link"
+            tabIndex={0}
+            aria-label={`Open post by ${post.author.displayName}`}
+            className={`relative max-w-215 w-full min-w-0 h-fit flex gap-1 bg-white border-b border-b-secondary-200 p-3 sm:p-4 md:p-6 py-5 cursor-pointer transition-colors duration-200 ${isEditMenuOpen ? "" : "hover:bg-[#f9f9f9]"} focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-800`}
+        >
 
             {/* User avatar: display in specific width */}
-            <div onClick={handleProfileNavigate} className="h-20 w-25 hidden min-[1000px]:block min-[1155px]:hidden min-[1400px]:block">
+            <button type="button" onClick={handleProfileNavigate} className="h-20 w-25 hidden min-[1000px]:block min-[1155px]:hidden min-[1400px]:block">
                 <img className="w-15 h-15 mx-auto object-cover rounded-full text-center" src={post.author.avatar} alt={post.author.displayName} />
-            </div>
+            </button>
 
             <div className="flex w-full min-w-0 flex-1 flex-col gap-3">
 
@@ -111,9 +127,13 @@ const PostCard = ({ post }: PostCardProps) => {
                             <img className="w-12 h-12 rounded-full min-[1000px]:hidden min-[1155px]:block min-[1400px]:hidden" src={post.author.avatar} alt={post.author.displayName} />
 
                             <div>
-                                <p onClick={handleProfileNavigate} className="text-[16px] font-bold hover:underline decoration-1 underline-offset-1">{post.author.displayName}</p>
+                                <button type="button" onClick={handleProfileNavigate} className="text-[16px] font-bold hover:underline decoration-1 underline-offset-1">
+                                    {post.author.displayName}
+                                </button>
                                 <div className="text-sm font-medium text-secondary-400 flex gap-1">
-                                    <span onClick={handleProfileNavigate}>{`@${post.author.username}`}</span>
+                                    <button type="button" onClick={handleProfileNavigate}>
+                                        {`@${post.author.username}`}
+                                    </button>
                                     <span>· {timeConverter(post.createdAt)}</span>
                                 </div>
                             </div>

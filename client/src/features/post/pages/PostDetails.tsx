@@ -153,7 +153,7 @@ const PostDetails = () => {
                                                                     <VideoPlayer url={item.url} />
                                                                 ) : (
                                                                     <button onClick={() => setActiveViewerIndex(index)} className="group absolute inset-0 h-full w-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-white">
-                                                                        <img src={item.url} alt={`Post image ${index + 1}`} className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]" />
+                                                                        <img src={item.url} alt={`Post media ${index + 1}`} className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]" />
                                                                         <span className="absolute inset-0 flex items-center justify-center bg-black/0 text-white opacity-0 transition group-hover:bg-black/15 group-hover:opacity-100 group-focus-visible:opacity-100">
                                                                             <Expand className="h-6 w-6 drop-shadow" />
                                                                         </span>
