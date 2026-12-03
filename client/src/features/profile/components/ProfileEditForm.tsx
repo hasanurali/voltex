@@ -7,15 +7,13 @@ import { Button, Input, Spinner } from '@/components';
 import { fieldApiError, filterDirtyInputs } from '@/utils';
 import { useUpdateProfile } from '../hooks/useUpdateProfile';
 import { useUpdateUsername } from '../hooks/useUpdateUsername';
-import { useDebounce } from '@/hooks';
+import { useDebounce, useModalFocus } from '@/hooks';
 import { useCheckUsername } from '../hooks/useCheckUsername';
-
 
 interface ProfileEditFormProps {
     profile: AuthUser
     onClose: () => void;
 };
-
 
 const ProfileEditForm = ({ profile, onClose }: ProfileEditFormProps) => {
 
@@ -90,9 +88,21 @@ const ProfileEditForm = ({ profile, onClose }: ProfileEditFormProps) => {
     const date = new Date(profile?.user.createdAt ?? new Date().toISOString());
     const joinedDate = date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 
+    const dialogProps = useModalFocus<HTMLDivElement>(onClose);
+
     return (
-        <section className='fixed inset-0 z-50 flex overflow-y-auto bg-black/50 px-2 py-4 sm:items-center sm:justify-center sm:px-6' aria-label='Edit profile' onMouseDown={onClose}>
-            <div className='my-auto w-full max-w-2xl overflow-hidden rounded-lg bg-white shadow-2xl' onMouseDown={(event) => event.stopPropagation()}>
+        <div
+            onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+            role="presentation"
+            className='fixed inset-0 z-50 flex overflow-y-auto bg-black/50 px-2 py-4 sm:items-center sm:justify-center sm:px-6'
+        >
+            <div
+                {...dialogProps}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Edit profile"
+                className='my-auto w-full max-w-2xl overflow-hidden rounded-lg bg-white shadow-2xl outline-none'
+            >
 
                 {/* Edit profile header */}
                 <header className='flex items-center justify-between border-b border-neutral-100 px-4 py-3 sm:px-5'>
@@ -112,18 +122,19 @@ const ProfileEditForm = ({ profile, onClose }: ProfileEditFormProps) => {
                     <div className='mb-5 flex flex-wrap items-center justify-end gap-2'>
                         <button
                             onClick={onClose}
-                            className='rounded-full border border-neutral-200 px-4 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-50 cursor-pointer'
                             disabled={isSaving}
+                            type='button'
+                            className='rounded-full border border-neutral-200 px-4 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-50 cursor-pointer'
                         >
                             Cancel
                         </button>
 
                         <Button
-                            size='sm'
                             loading={isSaving}
+                            disabled={isSaving}
+                            size='sm'
                             type='submit'
                             className='flex items-center gap-1.5 rounded-full! px-4 py-2 text-xs cursor-pointer'
-                            disabled={isSaving}
                         >
                             {
                                 isSaving ? (
@@ -155,9 +166,9 @@ const ProfileEditForm = ({ profile, onClose }: ProfileEditFormProps) => {
                                             <Spinner size="sm" />
                                             :
                                             isAvailableUsername ?
-                                                <CircleCheckBig size={17} color="green" />
+                                                <CircleCheckBig aria-hidden="true" size={17} color="green" />
                                                 :
-                                                <CircleX size={17} color="red" />
+                                                <CircleX aria-hidden="true" size={17} color="red" />
                                     )
                                 }
                             </div>
@@ -208,7 +219,7 @@ const ProfileEditForm = ({ profile, onClose }: ProfileEditFormProps) => {
                 </form>
 
             </div>
-        </section>
+        </div>
     );
 };
 

@@ -14,6 +14,7 @@ import FollowUserSidebar from '../components/FollowUserSidebar';
 import BlockedUserSidebar from '../components/BlockedUserSidebar';
 import ProfilePostsSection from '../components/ProfilePostsSection';
 import ProfileActions from '../components/ProfileActions';
+import { useModalFocus } from '@/hooks';
 
 const ProfilePage = () => {
 
@@ -88,6 +89,9 @@ const ProfilePage = () => {
         };
     }, []);
 
+    const followDialog = useModalFocus<HTMLDivElement>(closeFollowSidebar, !!(followSection && viewedProfile));
+    const blockedDialog = useModalFocus<HTMLDivElement>(closeBlockedUsersSidebar, isBlockedUsersOpen);
+
     return (
         <>
             <TopBar>
@@ -96,7 +100,12 @@ const ProfilePage = () => {
 
             {
                 (followSection && viewedProfile) && (
-                    <div onMouseDown={(e) => (e.target === e.currentTarget) && closeFollowSidebar()} className='fixed inset-0 z-40 flex items-stretch justify-end bg-black/40'>
+                    <div
+                        {...followDialog}
+                        onMouseDown={(e) => (e.target === e.currentTarget) && closeFollowSidebar()}
+                        role='presentation'
+                        className='fixed inset-0 z-40 flex items-stretch justify-end bg-black/40 outline-none'
+                    >
                         <FollowUserSidebar
                             username={viewedProfile.user.username}
                             relationship={followSection}
@@ -111,7 +120,11 @@ const ProfilePage = () => {
             }
             {
                 isBlockedUsersOpen && (
-                    <div onMouseDown={(e) => (e.target === e.currentTarget) && closeBlockedUsersSidebar()} className='fixed inset-0 z-40 flex items-stretch justify-end bg-black/40'>
+                    <div
+                        {...blockedDialog}
+                        onMouseDown={(e) => (e.target === e.currentTarget) && closeBlockedUsersSidebar()}
+                        role='presentation'
+                        className='fixed inset-0 z-40 flex items-stretch justify-end bg-black/40 outline-none'>
                         <BlockedUserSidebar
                             isClosing={isBlockedUsersSidebarClosing}
                             onClose={closeBlockedUsersSidebar}
