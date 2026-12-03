@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Button, ConfirmDialog } from '@/components'
 import type { SearchedUser } from '../types';
-import { useFollowToggle, useNavigateToProfile } from '@/hooks';
+import { useFollowToggle } from '@/hooks';
+import { Link } from 'react-router-dom';
 
 interface UserCardProps {
     user: SearchedUser;
@@ -14,8 +15,6 @@ const UserCard = ({ user, currentUserName }: UserCardProps) => {
 
     const [isMouseLeave, setisMouseLeave] = useState(isFollowing);
     const [isConfirmDialogOpen, setIsConfirmDialogOpen] = useState(false);
-
-    const navigateToProfile = useNavigateToProfile();
 
     const { handleFollowUser, handleUnFollowUser } = useFollowToggle(currentUserName as string, user.username);
 
@@ -36,11 +35,15 @@ const UserCard = ({ user, currentUserName }: UserCardProps) => {
     };
 
     return (
-        <div onClick={() => navigateToProfile(user.username)} className='min-h-20 flex justify-between items-center p-2 min-[400px]:p-3 border-b border-neutral-100 cursor-pointer hover:bg-secondary-50'>
+        <div className='relative min-h-20 flex justify-between items-center p-2 min-[400px]:p-3 border-b border-neutral-100 cursor-pointer hover:bg-secondary-50'>
             <div className="flex items-center gap-3">
                 <img className="w-12 min-[400px]:w-14 rounded-full" src={user.avatar} alt={user.displayName} />
                 <div>
-                    <p className="font-bold text-sm min-[400px]:text-[16px]">{user.displayName}</p>
+                    <p className="font-bold text-sm min-[400px]:text-[16px]">
+                        <Link to={`/profile/${user.username}`} className="outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary-950">
+                            {user.displayName}
+                        </Link>
+                    </p>
                     <p className="font-medium text-[15px] min-[400px]:text-sm text-secondary-400">{`@${user.username}`}</p>
                 </div>
             </div>
@@ -51,7 +54,7 @@ const UserCard = ({ user, currentUserName }: UserCardProps) => {
                     onMouseLeave={() => setisMouseLeave(true)}
                     size="sm"
                     variant={isFollowing ? 'outline' : 'primary'}
-                    className={`${(isFollowing && isMouseLeave) && 'group'} h-9 min-[400px]:h-10 px-5 min-[400px]:px-7 rounded-full! cursor-pointer transition-colors duration-200 ${(isFollowing && isMouseLeave) && 'hover:bg-red-100 hover:border-red-300!'}`}>
+                    className={`relative z-10 ${(isFollowing && isMouseLeave) && 'group'} h-9 min-[400px]:h-10 px-5 min-[400px]:px-7 rounded-full! cursor-pointer transition-colors duration-200 ${(isFollowing && isMouseLeave) && 'hover:bg-red-100 hover:border-red-300!'}`}>
 
                     <span className='group-hover:hidden'>
                         {
