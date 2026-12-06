@@ -16,7 +16,7 @@ const ActionMenu = ({ isOpen, onClose, className = "", children }: ActionMenuPro
 
     return (
         <>
-            <div onClick={(e) => e.stopPropagation()} className={`absolute z-20 flex h-fit flex-col overflow-hidden rounded-md border border-secondary-100 bg-white shadow-2xl ${className}`}>
+            <div onClick={(e) => e.stopPropagation()} role="presentation" className={`absolute z-20 flex h-fit flex-col overflow-hidden rounded-md border border-secondary-100 bg-white shadow-2xl ${className}`}>
                 {children}
             </div>
 
