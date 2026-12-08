@@ -40,11 +40,11 @@ const ForgotPasswordPage = () => {
 
                     {submittedEmail ?
                         <div className="bg-secondary-100 p-5 rounded-full">
-                            <MailCheck size={35} />
+                            <MailCheck size={35} aria-hidden="true" />
                         </div>
                         :
                         <div className="bg-secondary-100 rounded-full">
-                            <span className="material-symbols-outlined text-4xl! rounded-full py-3 px-3.5" >
+                            <span aria-hidden="true" className="material-symbols-outlined text-4xl! rounded-full py-3 px-3.5">
                                 lock_reset
                             </span>
                         </div>
@@ -76,11 +76,11 @@ const ForgotPasswordPage = () => {
                 <main>
                     {submittedEmail ?
                         <section className="flex flex-col gap-3 p-3">
-                            <a href="mailto:">
-                                <Button size="lg" className="w-full rounded-full! cursor-pointer">
+                            <a href="mailto:" tabIndex={-1}>
+                                <Button size="lg" className="w-full rounded-full! cursor-pointer focus-ring">
                                     Open email app
                                     {' '}
-                                    <ExternalLink />
+                                    <ExternalLink aria-hidden="true" />
                                 </Button>
                             </a>
                             <p className="text-secondary-600 text-sm text-center">

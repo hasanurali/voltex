@@ -14,7 +14,7 @@ const VerifyEmailPage = () => {
                 <header className="flex flex-col items-center gap-5">
 
                     <div className="bg-secondary-100 p-5 rounded-full">
-                        <MailCheck size={35} />
+                        <MailCheck size={35} aria-hidden="true" />
                     </div>
 
                     <div className="flex flex-col items-center">
@@ -33,7 +33,7 @@ const VerifyEmailPage = () => {
                     <div className="w-50 h-px bg-neutral-200 mx-auto mask-[radial-gradient(ellipse_at_center,black_0%,transparent_70%)]"></div>
 
                     <Link to={ROUTES.login} onClick={() => removeSessionItem(AUTH_SESSION_KEYS.pendingVerificationEmail)} className="flex items-center gap-2 text-sm cursor-pointer">
-                        <Pencil size={16} />
+                        <Pencil size={16} aria-hidden="true" />
                         Change email address
                     </Link>
 

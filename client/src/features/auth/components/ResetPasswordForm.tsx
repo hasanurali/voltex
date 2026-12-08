@@ -61,13 +61,13 @@ const ResetPasswordForm = () => {
             </div>
 
             {/* Submit button */}
-            <Button type="submit" size="lg" loading={isResetPasswordPending} disabled={isResetPasswordPending} className="group w-full cursor-pointer">
+            <Button type="submit" size="lg" loading={isResetPasswordPending} disabled={isResetPasswordPending} className="group w-full cursor-pointer focus-ring">
                 {isResetPasswordPending ? 'Resetting...' : 'Reset password'}
-                {!isResetPasswordPending && <ArrowRight className="translate-y-px group-hover:translate-x-1 transition-all duration-100" />}
+                {!isResetPasswordPending && <ArrowRight aria-hidden="true" className="translate-y-px group-hover:translate-x-1 transition-all duration-100" />}
             </Button>
 
         </form>
     )
 }
 
-export default ResetPasswordForm
+export default ResetPasswordForm;

@@ -43,8 +43,8 @@ const ResendCode = () => {
     };
 
     return (
-        <Button onClick={handleResendCode} disabled={isResendOtpPending || !!resendTimer} type="button" variant="ghost" size="lg" className="group w-full rounded-full! cursor-pointer">
-            <RefreshCw color='gray' size={23} className="translate-y-[0.5px] group-hover:rotate-180 transition-all duration-500" />
+        <Button onClick={handleResendCode} disabled={isResendOtpPending || !!resendTimer} type="button" variant="ghost" size="lg" className="group w-full rounded-full! cursor-pointer focus-ring">
+            <RefreshCw color='gray' size={23} aria-hidden="true" className="translate-y-[0.5px] group-hover:rotate-180 transition-all duration-500" />
             <span className='text-secondary-400'>
                 {
                     resendTimer <= 0 ?

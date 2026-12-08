@@ -9,7 +9,7 @@ const BackToSignIn = () => {
             <div className="w-50 h-px bg-neutral-200 mx-auto mask-[radial-gradient(ellipse_at_center,black_0%,transparent_70%)]"></div>
 
             <Link to={ROUTES.login} className="group flex items-center gap-2 text-sm cursor-pointer">
-                <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-all duration-100" />
+                <ArrowLeft size={16} aria-hidden="true" className="group-hover:-translate-x-1 transition-all duration-100" />
                 Back to sign in
             </Link>
 

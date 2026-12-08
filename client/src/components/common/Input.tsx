@@ -22,11 +22,12 @@ const Input = ({ className = '', showPasswordToggle = false, type = 'text', ref,
             />
 
             {showPasswordToggle && <button
-                type="button"
-                className='absolute right-3.5 top-3.25 cursor-pointer'
                 onClick={() => setPasswordToggle(!passwordToggle)}
+                type="button"
+                aria-label={passwordToggle ? "Hide password" : "Show password"}
+                className='absolute right-3.5 top-3.25 cursor-pointer'
             >
-                {passwordToggle ? <Eye color='gray' /> : <EyeOff color='gray' />}
+                {passwordToggle ? <Eye color='gray' aria-hidden="true" /> : <EyeOff color='gray' aria-hidden="true" />}
             </button>}
 
             {/* smooth animated error container */}
