@@ -47,7 +47,7 @@ const ConfirmDialog = ({ isOpen, title, description, confirmLabel, cancelLabel =
                             onConfirm();
                         }}
                         type='button'
-                        className='h-12 w-full rounded-full! cursor-pointer bg-primary-950 text-white hover:bg-primary-800'
+                        className='h-12 w-full rounded-full! cursor-pointer bg-primary-950 text-white hover:bg-primary-800 focus-ring'
                     >
                         {confirmLabel}
                     </Button>
@@ -59,7 +59,7 @@ const ConfirmDialog = ({ isOpen, title, description, confirmLabel, cancelLabel =
                         }}
                         type='button'
                         variant='outline'
-                        className='h-12 w-full rounded-full! cursor-pointer border-border bg-white hover:bg-neutral-50'
+                        className='h-12 w-full rounded-full! cursor-pointer border-border bg-white hover:bg-neutral-50 focus-ring'
                     >
                         {cancelLabel}
                     </Button>

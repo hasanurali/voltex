@@ -109,7 +109,7 @@ const PostDetails = () => {
                                             post.content ? (
                                                 <p className="whitespace-pre-wrap wrap-break-word text-[15px] leading-7 text-secondary-800">{post.content}</p>
                                             ) : (
-                                                <p className="text-sm italic text-secondary-400">No caption</p>
+                                                <p className="text-sm italic text-secondary-500">No caption</p>
                                             )
                                         }
 

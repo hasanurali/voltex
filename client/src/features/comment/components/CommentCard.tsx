@@ -53,24 +53,27 @@ const CommentCard = ({ comment }: CommentCardProps) => {
         <article className="relative flex gap-3 py-3">
 
             {/* Avatar */}
-            <button
-                type="button"
-                onClick={handleNavigateToProfile}
-                className={`${comment.depth >= 1 ? 'w-8' : 'w-10'} flex flex-col items-start gap-1.75 pb-9 shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-800 relative`}
-            >
-                <ImageWithSkeleton
-                    src={comment.author.avatar}
-                    alt={comment.author.displayName}
-                    className="h-full w-full rounded-full object-cover"
-                    containerClassName={`${comment.depth > 0 ? 'h-8 w-8' : 'h-10 w-10'} rounded-full shrink-0`}
-                />
+            <div className={`${comment.depth >= 1 ? 'w-8' : 'w-10'} relative flex shrink-0 flex-col items-start gap-1.75 pb-9`}>
+                <button
+                    onClick={handleNavigateToProfile}
+                    type="button"
+                    aria-label={`View ${comment.author.displayName}'s profile`}
+                    className="block shrink-0 cursor-pointer rounded-full focus-ring"
+                >
+                    <ImageWithSkeleton
+                        src={comment.author.avatar}
+                        alt=""
+                        className="h-full w-full rounded-full object-cover"
+                        containerClassName={`${comment.depth > 0 ? 'h-8 w-8' : 'h-10 w-10'} rounded-full shrink-0`}
+                    />
+                </button>
                 {
-                    comment.repliesCount > 0 && areRepliesExpanded && <Line className="mx-auto" />
+                    (comment.repliesCount > 0 && areRepliesExpanded) && <Line aria-hidden="true" className="mx-auto" />
                 }
                 {
-                    comment.depth > 0 && <Curve className={`absolute -left-8 -top-0.5 ${comment.depth > 1 && 'w-5.5! -left-7!'}`} />
+                    comment.depth > 0 && <Curve aria-hidden="true" className={`absolute -left-8 -top-0.5 ${comment.depth > 1 && 'w-5.5! -left-7!'}`} />
                 }
-            </button>
+            </div>
 
             {/* Main content section */}
             <div className="min-w-0 flex-1">
@@ -151,9 +154,9 @@ const CommentCard = ({ comment }: CommentCardProps) => {
                     {
                         comment.repliesCount > 0 && !areRepliesExpanded && (
                             <button
-                                type="button"
-                                aria-controls={`comment-replies-${comment._id}`}
                                 onClick={() => setAreRepliesExpanded((expanded) => !expanded)}
+                                type="button"
+                                aria-expanded="false"
                                 className="inline-flex items-center gap-1.5 rounded-full font-medium text-primary-800 transition hover:text-primary-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-800 cursor-pointer"
                             >
                                 <ChevronDown className="h-4 w-4" aria-hidden="true" />

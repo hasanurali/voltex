@@ -11,10 +11,10 @@ const SentinelLoadingItem = ({ ref, isFetchingNextPage, hasNextPage, hasItems }:
         <div ref={ref} className="py-6 w-full flex justify-center items-center shrink-0 mt-4">
             {
                 isFetchingNextPage ? (
-                    <p className="text-xs text-secondary-400 animate-pulse">Loading more...</p>
+                    <p className="text-xs text-secondary-500 animate-pulse">Loading more...</p>
                 ) : (
                     !hasNextPage && hasItems ? (
-                        <p className="text-xs font-medium text-secondary-400 tracking-wide">
+                        <p className="text-xs font-medium text-secondary-500 tracking-wide">
                             You've reached the end of the list
                         </p>
                     ) :
