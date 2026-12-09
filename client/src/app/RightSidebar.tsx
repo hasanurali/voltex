@@ -9,7 +9,7 @@ const RightSidebar = () => {
     const HeaderIcon = isPeopleSearchPage ? UsersRound : Sparkles;
 
     return (
-        <aside className='sticky top-0 hidden h-full min-w-80 flex-[1_1_320px] self-start overflow-y-auto border-l border-l-secondary-100 bg-white min-[1155px]:block'>
+        <aside tabIndex={-1} className='sticky top-0 hidden h-full min-w-80 flex-[1_1_320px] self-start overflow-y-auto border-l border-l-secondary-100 bg-white min-[1155px]:block'>
             <div className='mx-auto flex min-h-full max-w-130 flex-col gap-8 px-6 py-8'>
 
                 {/* Sidebar header section */}

@@ -44,12 +44,12 @@ const SearchUserPage = () => {
                 userSearchValue ?
                   <>
                     <p className="font-bold text-md sm:text-xl">No results for this search</p>
-                    <p className="text-secondary-400 text-sm sm:text-[16px] text-center">Make sure the username or name is spelled correctly</p>
+                    <p className="text-secondary-500 text-sm sm:text-[16px] text-center">Make sure the username or name is spelled correctly</p>
                   </>
                   :
                   <>
                     <p className="font-bold text-md sm:text-xl">Discover People</p>
-                    <p className="text-secondary-400 text-sm sm:text-[16px] text-center">Type a name or username in the search bar above to get started</p>
+                    <p className="text-secondary-500 text-sm sm:text-[16px] text-center">Type a name or username in the search bar above to get started</p>
                   </>
               )
             }

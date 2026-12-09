@@ -44,7 +44,7 @@ const UserCard = ({ user, currentUserName }: UserCardProps) => {
                             {user.displayName}
                         </Link>
                     </p>
-                    <p className="font-medium text-[15px] min-[400px]:text-sm text-secondary-400">{`@${user.username}`}</p>
+                    <p className="font-medium text-[15px] min-[400px]:text-sm text-secondary-500">{`@${user.username}`}</p>
                 </div>
             </div>
 
