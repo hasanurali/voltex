@@ -81,7 +81,7 @@ const RightSidebar = () => {
 
                 {/* Footer copyright section */}
                 <footer className='mt-auto border-t border-secondary-100 pt-5'>
-                    <p className='text-[11px] text-secondary-400'>© {new Date().getFullYear()} Voltex. All rights reserved.</p>
+                    <p className='text-[11px] text-secondary-500'>© {new Date().getFullYear()} Voltex. All rights reserved.</p>
                 </footer>
             </div>
         </aside>

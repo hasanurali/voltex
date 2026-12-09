@@ -27,7 +27,7 @@ const PostMediaPreview = ({ selectedMedia, showRemoveAll, canRemoveEach, isBusy,
                         disabled={isBusy}
                         className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-1.5 text-[11px] font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 sm:gap-1.5 sm:px-2.5 sm:text-xs cursor-pointer"
                     >
-                        <Trash2 className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+                        <Trash2 aria-hidden="true" className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                         Remove all media
                     </button>
                 </div>
@@ -59,7 +59,7 @@ const PostMediaPreview = ({ selectedMedia, showRemoveAll, canRemoveEach, isBusy,
                                 title="Remove media"
                                 className="absolute right-2 top-2 z-20 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-white/95 text-gray-800 shadow-md ring-1 ring-black/10 transition hover:bg-red-600 hover:text-white sm:h-8 sm:w-8"
                             >
-                                <X className="h-4 w-4" />
+                                <X aria-hidden="true" className="h-4 w-4" />
                             </button>
                         )}
                     </div>

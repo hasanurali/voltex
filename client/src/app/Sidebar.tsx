@@ -67,7 +67,7 @@ const Sidebar = () => {
                         const IconComponent = item.icon;
 
                         return (
-                            <NavLink to={item.path} key={item.label} end>
+                            <NavLink to={item.path} key={item.label} end className="block rounded-full focus-ring">
                                 {({ isActive }) => (
                                     <div className={`${isActive ? 'font-bold text-primary-950 bg-primary-100 hover:bg-primary-200' : ''} flex min-w-0 items-center gap-5 px-7 py-3 md:max-[850px]:gap-4 md:max-[850px]:px-4 text-lg rounded-full hover:bg-primary-100 relative`}>
                                         {IconComponent && <IconComponent className={`shrink-0 ${isActive ? 'text-black stroke-[2.5]' : ''}`} />}
@@ -82,7 +82,7 @@ const Sidebar = () => {
             </nav>
 
             <footer className="flex flex-col gap-5">
-                <Button onClick={() => setIsCreatePostModelOpen(true)} size="lg" className="w-full rounded-full! cursor-pointer">
+                <Button onClick={() => setIsCreatePostModelOpen(true)} size="lg" className="w-full rounded-full! cursor-pointer focus-ring">
                     Post
                 </Button>
 
@@ -97,7 +97,7 @@ const Sidebar = () => {
                             />
                             <div className="min-w-0">
                                 <p className="wrap-break-word font-medium">{auth?.user.displayName}</p>
-                                <p className="wrap-break-word text-sm text-secondary-400">{`@${auth?.user.username}`}</p>
+                                <p className="wrap-break-word text-sm text-secondary-500">{`@${auth?.user.username}`}</p>
                             </div>
                         </div>
 
@@ -106,7 +106,7 @@ const Sidebar = () => {
                         </button>
                     </div>
 
-                    <div role="menu" aria-hidden={!isProfileMenuOpen} className={`absolute left-1/2 bottom-full z-10 mb-3 w-44 -translate-x-1/2 origin-bottom transform-gpu rounded-xl border border-black/5 bg-white p-1.5 shadow-lg transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${isProfileMenuOpen ? 'translate-y-0 scale-100 opacity-100' : 'pointer-events-none translate-y-1 scale-95 opacity-0'}`}>
+                    <div role="menu" aria-hidden={!isProfileMenuOpen} className={`absolute left-1/2 bottom-full z-10 mb-3 w-44 -translate-x-1/2 origin-bottom transform-gpu rounded-xl border border-black/5 bg-white p-1.5 shadow-lg transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${isProfileMenuOpen ? 'translate-y-0 scale-100 opacity-100 visible' : 'pointer-events-none translate-y-1 scale-95 opacity-0 invisible'}`}>
                         <Button onClick={handleLogout} disabled={isLogoutPending} loading={isLogoutPending} type="button" variant="ghost" size="sm" className="w-full justify-start rounded-lg! px-3 py-2 text-left text-sm font-medium text-danger! transition-colors hover:bg-red-50 hover:text-red-700! cursor-pointer **:[[role=status]]:border-red-200! **:[[role=status]]:border-t-red-600!">
                             {!isLogoutPending && <LogOut className="h-4 w-4" />}
                             {isLogoutPending ? 'Signing out...' : 'Sign out'}

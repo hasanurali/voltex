@@ -155,7 +155,7 @@ const PostDetails = () => {
                                                                     <button onClick={() => setActiveViewerIndex(index)} className="group absolute inset-0 h-full w-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-white">
                                                                         <img src={item.url} alt={`Post media ${index + 1}`} className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]" />
                                                                         <span className="absolute inset-0 flex items-center justify-center bg-black/0 text-white opacity-0 transition group-hover:bg-black/15 group-hover:opacity-100 group-focus-visible:opacity-100">
-                                                                            <Expand className="h-6 w-6 drop-shadow" />
+                                                                            <Expand aria-hidden="true" className="h-6 w-6 drop-shadow" />
                                                                         </span>
                                                                     </button>
                                                                 )
@@ -187,9 +187,9 @@ const PostDetails = () => {
                                         <span className="inline-flex shrink-0 items-center gap-1">
                                             {
                                                 post.visibility === "public" ?
-                                                    <Globe2 className="h-3.5 w-3.5" />
+                                                    <Globe2 aria-hidden="true" className="h-3.5 w-3.5" />
                                                     :
-                                                    <LockKeyhole className="h-3.5 w-3.5" />
+                                                    <LockKeyhole aria-hidden="true" className="h-3.5 w-3.5" />
                                             }
                                             <span className="hidden min-[400px]:inline">{post.visibility === "public" ? "Public" : "Followers"}</span>
                                         </span>
@@ -197,13 +197,13 @@ const PostDetails = () => {
 
                                     <div className="flex shrink-0 items-center gap-3 text-sm">
                                         <button className="inline-flex items-center gap-1">
-                                            <MessageCircle className="h-4 w-4" />
+                                            <MessageCircle aria-hidden="true" className="h-4 w-4" />
                                             <span className="font-semibold text-secondary-900">{numberConverter(post.commentsCount)}</span>
                                             <span className="hidden sm:inline">Comments</span>
                                         </button>
 
                                         <button onClick={handleReaction} type="button" className="inline-flex items-center gap-1 cursor-pointer">
-                                            <Heart className={`h-4 w-4 ${post.hasReacted ? "fill-rose-500 text-rose-500" : ""}`} />
+                                            <Heart aria-hidden="true" className={`h-4 w-4 ${post.hasReacted ? "fill-rose-500 text-rose-500" : ""}`} />
                                             <span className="font-semibold text-secondary-900">{numberConverter(post.likesCount)}</span>
                                             <span className="hidden sm:inline">Likes</span>
                                         </button>

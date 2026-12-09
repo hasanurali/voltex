@@ -37,7 +37,7 @@ const ContentActionMenu = ({ triggerLabel, menuClassName = "top-3 right-3 w-36",
                 aria-haspopup="true"
                 className="cursor-pointer z-20"
             >
-                <EllipsisVertical aria-hidden="true" color="gray" size={20} />
+                <EllipsisVertical aria-hidden="true" color="gray" size={24} />
             </button>
 
             <ActionMenu isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} className={menuClassName}>

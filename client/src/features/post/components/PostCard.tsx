@@ -127,10 +127,10 @@ const PostCard = ({ post }: PostCardProps) => {
                             <img className="w-12 h-12 rounded-full min-[1000px]:hidden min-[1155px]:block min-[1400px]:hidden" src={post.author.avatar} alt={post.author.displayName} />
 
                             <div>
-                                <button type="button" onClick={handleProfileNavigate} className="text-[16px] font-bold hover:underline decoration-1 underline-offset-1">
+                                <button type="button" onClick={handleProfileNavigate} className="min-h-6 leading-6 text-[16px] font-bold hover:underline decoration-1 underline-offset-1">
                                     {post.author.displayName}
                                 </button>
-                                <div className="text-sm font-medium text-secondary-400 flex gap-1">
+                                <div className="min-h-6 leading-6 text-sm font-medium text-secondary-500 flex gap-1">
                                     <button type="button" onClick={handleProfileNavigate}>
                                         {`@${post.author.username}`}
                                     </button>
@@ -223,7 +223,7 @@ const PostCard = ({ post }: PostCardProps) => {
 
                     <button onClick={handleReaction} type="button" className="flex items-center gap-2 hover:text-rose-600 cursor-pointer">
                         <Heart width={20} className={`${post.hasReacted ? "fill-rose-500 text-rose-500" : ""}`} />
-                        <span className={`text-sm ${post.hasReacted && 'text-rose-500'}`}>{numberConverter(post.likesCount)}</span>
+                        <span className={`text-sm ${post.hasReacted && 'text-rose-600'}`}>{numberConverter(post.likesCount)}</span>
                     </button>
                 </section>
             </div>
