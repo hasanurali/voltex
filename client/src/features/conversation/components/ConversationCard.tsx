@@ -24,7 +24,7 @@ const ConversationCard = ({ conversation }: ConversationCardProps) => {
 
   return (
     <article className="border-b border-secondary-200 transition-colors hover:bg-secondary-50 focus-within:bg-secondary-50">
-      <Link to={`/conversations/${_id}`} className="flex w-full items-center gap-3 px-4 py-3">
+      <Link to={`/conversations/${_id}`} className="flex w-full items-center gap-3 px-4 py-3 focus:outline-none">
         <PresenceAvatar
           isOnline={isOnline}
           displayName={participant.displayName}

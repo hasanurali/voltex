@@ -13,7 +13,7 @@ const PresenceAvatar = ({ isOnline, displayName, avatar, onNavigate }: PresenceA
             type="button"
             onClick={onNavigate}
             aria-label={`View ${displayName}'s profile`}
-            className="cursor-pointer relative"
+            className="cursor-pointer relative rounded-full focus-ring"
         >
             <ImageWithSkeleton
                 src={avatar}
