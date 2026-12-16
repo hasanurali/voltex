@@ -124,7 +124,7 @@ const ProfileEditForm = ({ profile, onClose }: ProfileEditFormProps) => {
                             onClick={onClose}
                             disabled={isSaving}
                             type='button'
-                            className='rounded-full border border-neutral-200 px-4 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-50 cursor-pointer'
+                            className='rounded-full border border-neutral-200 px-4 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-50 cursor-pointer focus-ring'
                         >
                             Cancel
                         </button>
@@ -134,7 +134,7 @@ const ProfileEditForm = ({ profile, onClose }: ProfileEditFormProps) => {
                             disabled={isSaving}
                             size='sm'
                             type='submit'
-                            className='flex items-center gap-1.5 rounded-full! px-4 py-2 text-xs cursor-pointer'
+                            className='flex items-center gap-1.5 rounded-full! px-4 py-2 text-xs cursor-pointer focus-ring'
                         >
                             {
                                 isSaving ? (

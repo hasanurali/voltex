@@ -37,7 +37,7 @@ const UserInfo = ({ viewedProfile, isLoading, onFollowingClick, onFollowersClick
                             <p className="wrap-break-word font-bold text-xl">
                                 {viewedProfile?.user.displayName}
                             </p>
-                            <p className="wrap-break-word text-sm text-secondary-400">
+                            <p className="wrap-break-word text-sm text-secondary-500">
                                 {`@${viewedProfile?.user.username}`}
                             </p>
                         </div>
@@ -48,8 +48,10 @@ const UserInfo = ({ viewedProfile, isLoading, onFollowingClick, onFollowersClick
                                     {bio.length <= 70 ? bio : (isBioExpanded ? bio : `${bio.slice(0, 70)}...`)}
                                 </p>
                                 <button
-                                    type='button'
                                     onClick={() => setIsBioExpanded((expanded) => !expanded)}
+                                    tabIndex={bio.length <= 70 ? -1 : 0}
+                                    type='button'
+                                    aria-label={`${isBioExpanded ? 'Close' : 'Expand'} bio`}
                                     aria-expanded={isBioExpanded}
                                     className='ml-1 text-xs font-medium text-primary-500 hover:underline cursor-pointer'
                                 >
@@ -73,12 +75,12 @@ const UserInfo = ({ viewedProfile, isLoading, onFollowingClick, onFollowersClick
                                 </p>
                             )}
                             {location && (
-                                <p className='flex items-center gap-2 wrap-break-word text-tertiary-400'>
+                                <p className='flex items-center gap-2 wrap-break-word text-tertiary-500'>
                                     <MapPin size={20} />
                                     {location}
                                 </p>
                             )}
-                            <p className='flex gap-2 text-tertiary-400'>
+                            <p className='flex gap-2 text-tertiary-500'>
                                 <Calendar size={20} color='gray' />
                                 {`Joined ${monthText} ${yearNumber}`}
                             </p>
@@ -86,10 +88,10 @@ const UserInfo = ({ viewedProfile, isLoading, onFollowingClick, onFollowersClick
 
                         <div className='flex gap-4 text-sm font-bold'>
                             <button type='button' onClick={onFollowingClick} className='cursor-pointer hover:underline'>
-                                {viewedProfile?.user.followingCount} <span className='text-tertiary-400 font-normal'>Following</span>
+                                {viewedProfile?.user.followingCount} <span className='text-tertiary-500 font-normal'>Following</span>
                             </button>
                             <button type='button' onClick={onFollowersClick} className='cursor-pointer hover:underline'>
-                                {viewedProfile?.user.followersCount} <span className='text-tertiary-400 font-normal'>Followers</span>
+                                {viewedProfile?.user.followersCount} <span className='text-tertiary-500 font-normal'>Followers</span>
                             </button>
                         </div>
                     </>

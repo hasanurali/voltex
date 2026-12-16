@@ -27,6 +27,7 @@ const ConfirmDialog = ({ isOpen, title, description, confirmLabel, cancelLabel =
     return (
         <div
             onMouseDown={(e) => e.target === e.currentTarget && onCancel()}
+            onClick={(e) => e.stopPropagation()}
             role='presentation'
             className='fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4'
         >

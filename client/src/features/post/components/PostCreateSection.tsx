@@ -369,7 +369,7 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
                         <button
                             type="submit"
                             disabled={isBusy || isFetchingDetails}
-                            className="inline-flex items-center gap-2 rounded-full bg-[#0f1419] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#272c30] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                            className="inline-flex items-center gap-2 rounded-full bg-[#0f1419] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#272c30] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer focus-ring"
                         >
                             {isBusy && <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" />}
                             {isPending ?

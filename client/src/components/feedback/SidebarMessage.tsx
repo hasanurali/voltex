@@ -11,7 +11,7 @@ const SidebarMessage = ({ isVisible, children, variant = 'default' }: SidebarMes
     };
 
     return (
-        <p className={`px-3 py-8 text-center text-sm ${variant === 'error' ? 'text-danger' : 'text-secondary-400'}`}>
+        <p className={`px-3 py-8 text-center text-sm ${variant === 'error' ? 'text-danger' : 'text-secondary-500'}`}>
             {children}
         </p>
     )

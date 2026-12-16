@@ -253,7 +253,7 @@ const ProfileActions = ({ viewedProfile, isOwnProfile, isLoading, onEditProfile,
                                 onMouseLeave={() => !isBlockedUser && setisMouseLeave(true)}
                                 size='md'
                                 variant={isFollowing ? 'outline' : 'primary'}
-                                className={`${isBlockedUser ? 'group' : (isFollowing && isMouseLeave) && 'group'} ${isBlockedUser ? 'text-white bg-danger! hover:bg-danger!' : ''} w-fit h-9 sm:h-full rounded-full! cursor-pointer sm:px-5 ${(isFollowing && isMouseLeave && !isBlockedUser) && 'hover:bg-red-100 hover:border-red-300!'}`}
+                                className={`${isBlockedUser ? 'group' : (isFollowing && isMouseLeave) && 'group'} ${isBlockedUser ? 'text-white bg-danger! hover:bg-danger!' : ''} w-fit h-9 sm:h-full rounded-full! cursor-pointer sm:px-5 ${(isFollowing && isMouseLeave && !isBlockedUser) && 'hover:bg-red-100 hover:border-red-300!'} focus-ring`}
                             >
                                 <span className='group-hover:hidden'>
                                     {
