@@ -70,13 +70,13 @@ const MessageMediaPreview = ({ mediaFiles, onRemove, onClear }: MessageMediaPrev
             {
                 mediaFiles.length > 0 && (
                     <div className='w-full h-35 pt-1 flex flex-col gap-2'>
-                        <p className='flex justify-between text-sm font-medium text-secondary-400'>
+                        <p className='flex justify-between text-sm font-medium text-secondary-500'>
                             <span className='flex items-center gap-1'>
                                 {
                                     isImages ?
-                                        <Image size={20} className='pr-1' />
+                                        <Image size={20} aria-hidden="true" className='pr-1' />
                                         :
-                                        <Video size={20} className='pr-1' />
+                                        <Video size={20} aria-hidden="true" className='pr-1' />
                                 }
                                 {`${mediaFiles.length} ${mediaFiles[0].mediaType} attached`}
                             </span>
@@ -85,7 +85,7 @@ const MessageMediaPreview = ({ mediaFiles, onRemove, onClear }: MessageMediaPrev
                                 type='button'
                                 className='flex items-center gap-1 cursor-pointer'
                             >
-                                <X size={20} />
+                                <X size={20} aria-hidden="true" />
                                 Remove
                             </button>
                         </p>
