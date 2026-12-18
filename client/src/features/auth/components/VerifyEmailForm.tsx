@@ -19,7 +19,6 @@ const VerifyEmailForm = () => {
     const otpInputRefs = useRef<Map<number, HTMLInputElement>>(new Map());
     const otpLength = Array.from({ length: 6 }, (_, i) => i + 1);
 
-
     const { control, handleSubmit, setError, formState: { errors } } = useForm<VerifyEmailFormValues>({
         resolver: zodResolver(verifyEmailSchema),
         defaultValues: { otp: ' '.repeat(6) }
@@ -128,6 +127,7 @@ const VerifyEmailForm = () => {
                                     inputMode="numeric"
                                     pattern="[0-9]"
                                     maxLength={1}
+                                    aria-label={`Digit ${index + 1} of ${otpLength}`}
                                     className="w-11.25 h-11.25 font-label text-2xl text-center bg-neutral-100 focus:bg-transparent focus:border-primary-800"
                                 />
                             );
@@ -147,9 +147,9 @@ const VerifyEmailForm = () => {
 
             <div className="flex flex-col gap-3">
 
-                <Button type="submit" loading={isVerifyEmailPending} disabled={isVerifyEmailPending} size="lg" className="group w-full rounded-full! cursor-pointer" >
+                <Button type="submit" loading={isVerifyEmailPending} disabled={isVerifyEmailPending} size="lg" className="group w-full rounded-full! cursor-pointer focus-ring" >
                     {isVerifyEmailPending ? 'Verifying...' : 'Verify and continue'}
-                    {!isVerifyEmailPending && <ArrowRight className="translate-y-[1.6px] group-hover:translate-x-1 transition-all duration-100" />}
+                    {!isVerifyEmailPending && <ArrowRight aria-hidden="true" className="translate-y-[1.6px] group-hover:translate-x-1 transition-all duration-100" />}
                 </Button>
 
                 <ResendCode />

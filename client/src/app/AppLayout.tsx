@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import MobileTopBar from './MobileTopBar';
@@ -7,6 +8,7 @@ import { usePostStore } from '@/store';
 import { PostCreateSection } from '@/features/post';
 import { X } from 'lucide-react';
 import { useSocket } from '@/features/socket';
+import { useModalFocus } from '@/hooks';
 
 const AppLayout = () => {
 
@@ -24,14 +26,27 @@ const AppLayout = () => {
         };
     };
 
+    const postFormTitleId = useId();
+    const postFormDialogProps = useModalFocus<HTMLDivElement>(handleCloseForm, isCreatePostModelOpen);
+
     return (
         <>
             {
                 isCreatePostModelOpen && (
-                    <div onClick={handleCloseForm} className='fixed inset-0 z-50 flex justify-center overflow-y-auto bg-black/30 px-2 sm:px-4 py-10'>
-                        <div onClick={(e) => e.stopPropagation()} className='h-fit w-full max-w-215 overflow-hidden rounded-lg bg-white shadow-2xl ring-1 ring-black/10'>
+                    <div
+                        onMouseDown={(e) => e.target === e.currentTarget && handleCloseForm()}
+                        role='presentation'
+                        className='fixed inset-0 z-50 flex justify-center overflow-y-auto bg-black/30 px-2 sm:px-4 py-10'
+                    >
+                        <div
+                            {...postFormDialogProps}
+                            role='dialog'
+                            aria-modal='true'
+                            aria-labelledby={postFormTitleId}
+                            className='h-fit w-full max-w-215 overflow-hidden rounded-lg bg-white shadow-2xl ring-1 ring-black/10 outline-none'
+                        >
                             <div className='flex items-center justify-between border-b border-gray-100 px-3 sm:px-5 py-2 sm:py-3'>
-                                <h2 className='text-base font-semibold text-gray-900'>
+                                <h2 id={postFormTitleId} className='text-base font-semibold text-gray-900'>
                                     {
                                         updatePostId ?
                                             'Update post'
@@ -42,10 +57,10 @@ const AppLayout = () => {
                                 <button
                                     type='button'
                                     onClick={handleCloseForm}
-                                    aria-label='Close post model'
+                                    aria-label='Close post form'
                                     className='inline-flex h-9 w-9 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 cursor-pointer'
                                 >
-                                    <X className='h-5 w-5' />
+                                    <X aria-hidden="true" className='h-5 w-5' />
                                 </button>
                             </div>
                             <PostCreateSection

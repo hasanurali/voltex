@@ -18,6 +18,7 @@ const EmojiPickerItem = ({ onAddEmoji, width, top, left }: EmojiPickerItemProps)
                 width: width,
                 zIndex: 1000,
             }}
+            role='presentation'
             className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_18px_40px_rgba(15,23,42,0.18)] ring-1 ring-black/5"
         >
             <EmojiPicker

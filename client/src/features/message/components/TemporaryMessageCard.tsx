@@ -54,6 +54,8 @@ const TemporaryMessageCard = ({ temporaryMessage, isOwnMessage }: MessageCardPro
                                             containerClassName="h-full w-full"
                                         />
                                     ) : (
+                                        // a11y: user-uploaded video, no caption file exists
+                                        // eslint-disable-next-line jsx-a11y/media-has-caption
                                         <video
                                             src={previewMedia.url}
                                             aria-label="Message video attachment"

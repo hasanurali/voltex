@@ -123,7 +123,7 @@ const CommentForm = ({ postId, parentComment, commentUpdateData, onClose }: Crea
                   navigateToProfile(auth?.user.username);
                 };
               }}
-              className="text-start cursor-pointer"
+              className="text-start cursor-pointer rounded-full focus-ring"
             >
               <ImageWithSkeleton
                 src={auth?.profile.avatar}
@@ -205,7 +205,7 @@ const CommentForm = ({ postId, parentComment, commentUpdateData, onClose }: Crea
             loading={isPending}
             type="submit"
             size="sm"
-            className="shrink-0 rounded-full! px-2 sm:px-4 py-1 text-xs font-semibold cursor-pointer"
+            className="shrink-0 rounded-full! px-2 sm:px-4 py-1 text-xs font-semibold cursor-pointer focus-ring"
           >
             {
               isPending ?

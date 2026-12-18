@@ -33,9 +33,13 @@ const FollowUserSidebar = ({ username, relationship, count, isClosing = false, o
             isClosing={isClosing}
             onClose={onClose}
             headerExtra={
-                <div className='mt-3 grid grid-cols-2 rounded-lg bg-neutral-100 p-0.5'>
+                <div role='group' className='mt-3 grid grid-cols-2 rounded-lg bg-neutral-100 p-0.5'>
                     {(['followers', 'following'] as const).map(option => (
-                        <button onClick={() => onRelationshipChange(option)} key={option} className={`${relationship === option ? 'bg-white text-neutral-950 shadow-sm' : 'text-secondary-400 hover:text-neutral-950'} rounded-md px-3 py-2 text-xs font-medium transition-colors cursor-pointer`}>
+                        <button
+                            onClick={() => onRelationshipChange(option)} key={option} className={`${relationship === option ? 'bg-white text-neutral-950 shadow-sm' : 'text-secondary-500 hover:text-neutral-950'} rounded-md px-3 py-2 text-xs font-medium transition-colors cursor-pointer`}
+                            type='button'
+                            aria-pressed={relationship === option}
+                        >
                             {option === 'followers' ? 'Followers' : 'Following'}
                         </button>
                     ))}

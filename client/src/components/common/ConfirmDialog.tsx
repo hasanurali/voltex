@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
+import { useId } from 'react';
 import Button from './Button';
+import { useModalFocus } from '@/hooks';
 
 
 interface ConfirmDialogProps {
@@ -15,34 +16,30 @@ interface ConfirmDialogProps {
 
 const ConfirmDialog = ({ isOpen, title, description, confirmLabel, cancelLabel = 'Cancel', onConfirm, onCancel }: ConfirmDialogProps) => {
 
-    useEffect(() => {
-
-        if (!isOpen) {
-            return;
-        };
-
-        const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
-                onCancel();
-            };
-        };
-
-        document.addEventListener('keydown', handleKeyDown);
-
-        return () => document.removeEventListener('keydown', handleKeyDown);
-
-    }, [isOpen, onCancel]);
+    const titleId = useId();
+    const descriptionId = useId();
+    const dialogProps = useModalFocus<HTMLDivElement>(onCancel, isOpen);
 
     if (!isOpen) {
         return null;
     };
 
     return (
-        <div onMouseDown={(e) => e.target === e.currentTarget && onCancel()} className='fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4' >
-            <div onMouseDown={(e) => e.stopPropagation()} role='dialog' aria-modal='true' aria-labelledby='confirm-dialog-title' aria-describedby='confirm-dialog-description' className='w-full max-w-90 rounded-2xl bg-white p-6 shadow-xl'>
+        <div
+            onMouseDown={(e) => e.target === e.currentTarget && onCancel()}
+            onClick={(e) => e.stopPropagation()}
+            role='presentation'
+            className='fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4'
+        >
+            <div
+                {...dialogProps}
+                role='dialog'
+                aria-modal='true'
+                className='w-full max-w-90 rounded-2xl bg-white p-6 shadow-xl outline-none'
+            >
 
-                <h2 className='text-xl font-bold text-neutral-950'>{title}</h2>
-                <p className='mt-3 text-base leading-6 text-secondary-400'>{description}</p>
+                <h2 id={titleId} className='text-xl font-bold text-neutral-950'>{title}</h2>
+                <p id={descriptionId} className='mt-3 text-base leading-6 text-secondary-400'>{description}</p>
 
                 <div className='mt-6 flex flex-col gap-3'>
                     <Button
@@ -51,7 +48,7 @@ const ConfirmDialog = ({ isOpen, title, description, confirmLabel, cancelLabel =
                             onConfirm();
                         }}
                         type='button'
-                        className='h-12 w-full rounded-full! cursor-pointer bg-primary-950 text-white hover:bg-primary-800'
+                        className='h-12 w-full rounded-full! cursor-pointer bg-primary-950 text-white hover:bg-primary-800 focus-ring'
                     >
                         {confirmLabel}
                     </Button>
@@ -63,7 +60,7 @@ const ConfirmDialog = ({ isOpen, title, description, confirmLabel, cancelLabel =
                         }}
                         type='button'
                         variant='outline'
-                        className='h-12 w-full rounded-full! cursor-pointer border-border bg-white hover:bg-neutral-50'
+                        className='h-12 w-full rounded-full! cursor-pointer border-border bg-white hover:bg-neutral-50 focus-ring'
                     >
                         {cancelLabel}
                     </Button>

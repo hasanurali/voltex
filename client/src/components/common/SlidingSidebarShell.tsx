@@ -30,10 +30,10 @@ const SlidingSidebarShell = ({ title, subtitle, closeLabel, isClosing = false, o
                 <div className='flex items-start justify-between'>
                     <div>
                         <h2 className='text-lg font-bold text-neutral-950'>{title}</h2>
-                        {subtitle && <p className='text-xs font-medium text-secondary-400'>{subtitle}</p>}
+                        {subtitle && <p className='text-xs font-medium text-secondary-500'>{subtitle}</p>}
                     </div>
                     {
-                        onClose && <button onClick={onClose} type='button' aria-label={closeLabel} className='cursor-pointer rounded-full p-2 text-secondary-400 transition-colors hover:bg-neutral-100 hover:text-neutral-950'>
+                        onClose && <button onClick={onClose} type='button' aria-label={closeLabel} className='cursor-pointer rounded-full p-2 text-secondary-500 transition-colors hover:bg-neutral-100 hover:text-neutral-950'>
                             <X size={18} />
                         </button>
                     }

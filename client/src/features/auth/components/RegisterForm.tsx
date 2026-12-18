@@ -73,9 +73,9 @@ const RegisterForm = () => {
                                     <Spinner size="sm" />
                                     :
                                     isAvailableUsername ?
-                                        <CircleCheckBig size={17} color="green" />
+                                        <CircleCheckBig size={17} color="green" aria-hidden="true" />
                                         :
-                                        <CircleX size={17} color="red" />
+                                        <CircleX size={17} color="red" aria-hidden="true" />
                             )
                         }
                     </div>
@@ -106,9 +106,9 @@ const RegisterForm = () => {
             </div>
 
             {/* Submit button */}
-            <Button type="submit" loading={isRegisterPending} disabled={isRegisterPending} size="lg" className="group w-full cursor-pointer">
+            <Button type="submit" loading={isRegisterPending} disabled={isRegisterPending} size="lg" className="group w-full cursor-pointer focus-ring">
                 {isRegisterPending ? 'Creating account...' : 'Create account'}
-                {!isRegisterPending && <ArrowRight className="translate-y-[1.6px] group-hover:translate-x-1 transition-all duration-100" />}
+                {!isRegisterPending && <ArrowRight aria-hidden="true" className="translate-y-[1.6px] group-hover:translate-x-1 transition-all duration-100" />}
             </Button>
 
         </form>

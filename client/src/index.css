@@ -65,9 +65,21 @@
   --color-muted-foreground: var(--color-neutral-600);
   --color-border: var(--color-neutral-200);
   --color-danger: #dc2626;
-}
+};
 
-;
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+  }
+};
+
+@utility focus-ring-light {
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+};
 
 ::-webkit-scrollbar {
   display: none;

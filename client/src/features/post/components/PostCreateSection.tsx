@@ -294,9 +294,9 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
                 <div className={`mt-2 inline-flex h-8 items-center gap-1.5 rounded-full bg-sky-50 px-2.5 text-sky-700 focus-within:ring-2 focus-within:ring-sky-200 sm:ml-14 ${isBusy ? 'opacity-60' : ''}`}>
                     {
                         visibility === 'public' ?
-                            <Globe2 className="pointer-events-none h-4 w-4" aria-hidden="true" />
+                            <Globe2 aria-hidden="true" className="pointer-events-none h-4 w-4" />
                             :
-                            <UsersRound className="pointer-events-none h-4 w-4" aria-hidden="true" />
+                            <UsersRound aria-hidden="true" className="pointer-events-none h-4 w-4" />
                     }
                     <select
                         aria-label="Post audience"
@@ -324,7 +324,7 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
                             aria-label="Add images"
                             className="rounded-full p-2 text-sky-700 transition hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
                         >
-                            <ImageIcon className="h-5 w-5" />
+                            <ImageIcon aria-hidden="true" className="h-5 w-5" />
                         </button>
                         <button
                             type="button"
@@ -333,7 +333,7 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
                             aria-label="Add video"
                             className="rounded-full p-2 text-sky-700 transition hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
                         >
-                            <Video className="h-5 w-5" />
+                            <Video aria-hidden="true" className="h-5 w-5" />
                         </button>
                         <div>
                             <button
@@ -347,7 +347,7 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
                                 aria-label="Add emoji"
                                 className="rounded-full p-2 text-sky-700 transition hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
                             >
-                                <Smile className="h-5 w-5" />
+                                <Smile aria-hidden="true" className="h-5 w-5" />
                             </button>
                             {
                                 (isEmojiPickerOpen && emojiPickerPosition) && createPortal(
@@ -369,9 +369,9 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
                         <button
                             type="submit"
                             disabled={isBusy || isFetchingDetails}
-                            className="inline-flex items-center gap-2 rounded-full bg-[#0f1419] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#272c30] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                            className="inline-flex items-center gap-2 rounded-full bg-[#0f1419] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#272c30] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer focus-ring"
                         >
-                            {isBusy && <LoaderCircle className="h-4 w-4 animate-spin" />}
+                            {isBusy && <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" />}
                             {isPending ?
                                 (updatePostData ? 'Updating…' : 'Posting…')
                                 :
@@ -387,7 +387,7 @@ const PostCreateSection = ({ isModelOpen = false, setIsModelOpen, updatePostId =
                 {
                     hasExistingMedia && (
                         <div className="mt-3 flex w-full min-w-0 items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800 sm:ml-14 sm:w-auto">
-                            <CircleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <CircleAlert aria-hidden="true" className="h-4 w-4 shrink-0" />
                             <p className="min-w-0 flex-1 wrap-break-word text-left">
                                 Remove all current media before adding replacements. Adding new media replaces all media on this post.
                             </p>

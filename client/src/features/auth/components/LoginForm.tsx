@@ -72,7 +72,7 @@ const LoginForm = () => {
             </div>
 
             {/* Submit button */}
-            <Button type="submit" size="lg" loading={isLoginUserPending} disabled={isLoginUserPending} className="w-full cursor-pointer">
+            <Button type="submit" size="lg" loading={isLoginUserPending} disabled={isLoginUserPending} className="w-full cursor-pointer focus-ring">
                 {isLoginUserPending ? 'Signing in...' : 'Sign in'}
             </Button>
 

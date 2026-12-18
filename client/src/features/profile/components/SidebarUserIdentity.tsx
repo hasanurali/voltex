@@ -17,7 +17,7 @@ const SidebarUserIdentity = ({ user }: SidebarUserIdentityProps) => {
                 <span className='block truncate text-sm font-bold text-neutral-950'>
                     {user.displayName}
                 </span>
-                <span className='block truncate text-xs font-medium text-secondary-400'>
+                <span className='block truncate text-xs font-medium text-secondary-500'>
                     @{user.username}
                 </span>
             </span>

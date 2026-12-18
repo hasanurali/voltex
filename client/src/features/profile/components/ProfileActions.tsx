@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Ellipsis, MessageCircle } from 'lucide-react';
 import { Button, ConfirmDialog } from '@/components';
 import { useAuthStore } from '@/store';
-import { useFollowToggle } from '@/hooks';
+import { useFollowToggle, useModalFocus } from '@/hooks';
 import { useBlockUser } from '@/features/block/hooks/useBlockUser';
 import { useUnblockUser } from '@/features/block/hooks/useUnblockUser';
 import { useUnfollowUser } from '@/features/follow';
@@ -149,6 +149,10 @@ const ProfileActions = ({ viewedProfile, isOwnProfile, isLoading, onEditProfile,
         onClose: closeMoreOptionsMenu,
     };
 
+    const desktopMenuProps = useModalFocus<HTMLDivElement>(closeMoreOptionsMenu, isMoreOptionsMenuOpen);
+    const mobileDialogProps = useModalFocus<HTMLDivElement>(closeMoreOptionsMenu, isMoreOptionsMenuOpen);
+    const moreOptionsTitleId = useId();
+
     return (
         <>
             <div className='flex justify-end gap-2 h-9'>
@@ -163,6 +167,8 @@ const ProfileActions = ({ viewedProfile, isOwnProfile, isLoading, onEditProfile,
                                     type='button'
                                     size='md'
                                     variant='outline'
+                                    aria-label='More options'
+                                    aria-expanded={isMoreOptionsMenuOpen}
                                     className='w-9 h-9 shrink-0 rounded-full! px-0! py-0! cursor-pointer'
                                 >
                                     <Ellipsis className='w-4.5 h-4.5 shrink-0' aria-hidden='true' />
@@ -181,15 +187,29 @@ const ProfileActions = ({ viewedProfile, isOwnProfile, isLoading, onEditProfile,
                                             />
 
                                             {/* More options menu for desktop */}
-                                            <div onClick={(e) => e.stopPropagation()} className={`absolute z-20 -top-1 right-0 hidden sm:flex ${isOwnProfile ? 'w-48' : 'w-56'} h-fit overflow-hidden rounded-md border border-secondary-100 bg-white shadow-2xl flex-col`}>
+                                            <div
+                                                {...desktopMenuProps}
+                                                role='group'
+                                                aria-label='More options'
+                                                className={`absolute z-20 -top-1 right-0 hidden sm:flex ${isOwnProfile ? 'w-48' : 'w-56'} h-fit overflow-hidden rounded-md border border-secondary-100 bg-white shadow-2xl flex-col outline-none`}>
                                                 <ProfileOptionsMenuItems variant="dropdown" {...menuItemProps} />
                                             </div>
 
                                             {/* Bottom more options popup menu for mobile*/}
-                                            <div onClick={closeMoreOptionsMenu} className="fixed inset-0 z-50 flex items-end bg-black/40 backdrop-blur-sm sm:hidden">
-                                                <div onClick={(e) => e.stopPropagation()} role="dialog" className="w-full rounded-t-xl bg-white px-3 pb-3 pt-2">
+                                            <div
+                                                onMouseDown={(e) => e.target === e.currentTarget && closeMoreOptionsMenu()}
+                                                role="presentation"
+                                                className="fixed inset-0 z-50 flex items-end bg-black/40 backdrop-blur-sm sm:hidden"
+                                            >
+                                                <div
+                                                    {...mobileDialogProps}
+                                                    role="dialog"
+                                                    aria-modal="true"
+                                                    aria-labelledby={moreOptionsTitleId}
+                                                    className="w-full rounded-t-xl bg-white px-3 pb-3 pt-2 outline-none"
+                                                >
                                                     <div aria-hidden="true" className="mx-auto mb-3 h-1 w-8 rounded-full bg-secondary-300" />
-                                                    <h2 className="px-0.5 text-sm font-semibold text-secondary-900">
+                                                    <h2 id={moreOptionsTitleId} className="px-0.5 text-sm font-semibold text-secondary-900">
                                                         More options
                                                     </h2>
                                                     <p className="px-0.5 text-xs text-secondary-500">
@@ -220,6 +240,7 @@ const ProfileActions = ({ viewedProfile, isOwnProfile, isLoading, onEditProfile,
                                         type='button'
                                         size='md'
                                         variant='outline'
+                                        aria-label={`Message @${username}`}
                                         className='w-9 h-9 shrink-0 rounded-full! px-0! py-0! cursor-pointer'
                                     >
                                         <MessageCircle className='w-4.5 h-4.5 shrink-0' aria-hidden='true' />
@@ -232,7 +253,7 @@ const ProfileActions = ({ viewedProfile, isOwnProfile, isLoading, onEditProfile,
                                 onMouseLeave={() => !isBlockedUser && setisMouseLeave(true)}
                                 size='md'
                                 variant={isFollowing ? 'outline' : 'primary'}
-                                className={`${isBlockedUser ? 'group' : (isFollowing && isMouseLeave) && 'group'} ${isBlockedUser ? 'text-white bg-danger! hover:bg-danger!' : ''} w-fit h-9 sm:h-full rounded-full! cursor-pointer sm:px-5 ${(isFollowing && isMouseLeave && !isBlockedUser) && 'hover:bg-red-100 hover:border-red-300!'}`}
+                                className={`${isBlockedUser ? 'group' : (isFollowing && isMouseLeave) && 'group'} ${isBlockedUser ? 'text-white bg-danger! hover:bg-danger!' : ''} w-fit h-9 sm:h-full rounded-full! cursor-pointer sm:px-5 ${(isFollowing && isMouseLeave && !isBlockedUser) && 'hover:bg-red-100 hover:border-red-300!'} focus-ring`}
                             >
                                 <span className='group-hover:hidden'>
                                     {
