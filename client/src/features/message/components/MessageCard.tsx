@@ -79,6 +79,7 @@ const MessageCard = ({ message, isLatest, isListFocused, isOwnMessage, setPrevio
                 <div className={`flex min-w-0 max-w-[min(430px,calc(100%-44px))] flex-col ${isOwnMessage ? 'items-end' : 'items-start'}`}>
                     <div
                         tabIndex={isActive || (isLatest && !isListFocused) ? 0 : -1}
+                        role="group"
                         data-message-card
                         onFocus={() => setIsActive(true)}
                         onBlur={(e) => {

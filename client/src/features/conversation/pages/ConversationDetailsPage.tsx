@@ -163,6 +163,7 @@ const ConversationDetailsPage = () => {
             </TopBar>
 
             <section className="flex flex-col justify-between gap-1 min-h-0 h-[calc(100vh-109.6px)] md:h-[calc(100vh-64.8px)] px-2 md:px-5 pb-2 md:pb-5 overflow-hidden">
+                {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- arrow keys bubble up from the focusable message cards */}
                 <div
                     ref={containerRef}
                     role="log"

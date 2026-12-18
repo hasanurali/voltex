@@ -28,6 +28,7 @@ export default defineConfig([
         caughtErrorsIgnorePattern: '^_',
         ignoreRestSiblings: true,
       }],
+      'jsx-a11y/no-noninteractive-tabindex': ['error', { roles: ['group'], tags: [] }],
       'no-warning-comments': ['warn', { terms: ['a11y-todo'], location: 'anywhere' }],
       'jsx-a11y/alt-text': 'error',
       'jsx-a11y/click-events-have-key-events': 'error',

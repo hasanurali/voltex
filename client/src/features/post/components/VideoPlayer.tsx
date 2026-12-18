@@ -254,7 +254,6 @@ const VideoPlayer = ({ url, isPostCenter }: VideoPlayerProps) => {
             {
                 !isInteract && (
                     // a11y: invisible overlay for the first tap (unmute); keyboard users use the mute button
-                    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
                     <div
                         onClick={(e) => {
                             e.stopPropagation();
