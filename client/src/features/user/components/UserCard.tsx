@@ -54,7 +54,7 @@ const UserCard = ({ user, currentUserName }: UserCardProps) => {
                     onMouseLeave={() => setisMouseLeave(true)}
                     size="sm"
                     variant={isFollowing ? 'outline' : 'primary'}
-                    className={`relative z-10 ${(isFollowing && isMouseLeave) && 'group'} h-9 min-[400px]:h-10 px-5 min-[400px]:px-7 rounded-full! cursor-pointer transition-colors duration-200 ${(isFollowing && isMouseLeave) && 'hover:bg-red-100 hover:border-red-300!'}`}>
+                    className={`relative z-10 ${(isFollowing && isMouseLeave) && 'group'} h-9 min-[400px]:h-10 px-5 min-[400px]:px-7 rounded-full! cursor-pointer transition-colors duration-200 ${(isFollowing && isMouseLeave) && 'hover:bg-red-100 hover:border-red-300!'} focus-ring`}>
 
                     <span className='group-hover:hidden'>
                         {
